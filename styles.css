@@ -1,0 +1,502 @@
+/* VÉLU rebuild, 2026-12-12; design passes 2026-12-13 from Christian's notes.
+   Colours: her current site (slate blue hero, cream paper) kept; ONE navy for everything dark and clickable, the
+   ink of the top bar and footer (his call 12-13 evening: the lighter button blue and the darker bar blue became one,
+   the darker won). Type: Montserrat (her wordmark) for titles, Inter for text.
+   References, by element: RA·NUE (three-line headline + product beside it, the particle path, the menu item of the
+   section on screen underlined; the tick ruler was tried and dropped), Typology (plain capitals, one product per card),
+   Truekind (a pinned scene the scroll plays), Peptriva (trust facts as glass tiles, the product with labelled
+   call-outs, vials that lift on hover, the certificate as a PASS table), BlackLabs (lot lookup as a panel), her own
+   listing art (the light-ray blue behind the serum, the ingredient photos). */
+:root{
+  --paper:#f3efe8; --paper-2:#e9e4da; --white:#fff;
+  --slate:#6b7f99; --slate-d:#56698a; --slate-deep:#3a4a63; --slate-ink:#26324a;
+  --ink:#1f2733; --soft:#5a6678; --line:rgba(31,39,51,.13);
+  --accent:#26324a; --accent-d:#182135; --accent-soft:#c9d6f5;
+  --glass:rgba(255,255,255,.55); --glass-b:rgba(255,255,255,.75);
+  --r:18px; --nav:64px;
+  /* SYSTEM (2026-12-17, ui_smells check 9): five text styles and nothing else. Display = h1. Head = h2 and the big figures.
+     Sub = Montserrat 300: leads, h3, titles, quotes, the wordmark. Body = Inter 16 (500 on things you click).
+     Label = Inter 500 12px (caps on tags). Gaps only 4 8 12 16 24 32 40 48, then steps of 8.
+     The look, named: her slate blue and cream, frosted glass labels, Montserrat light, the line with circles. */
+  --fs-display:clamp(40px,5.2vw,74px); --fs-head:clamp(30px,3.75vw,54px); --fs-sub:clamp(18px,1.528vw,22px); --fs-body:16px; --fs-label:12px; --fs-giant:clamp(84px,min(21.5vw,34svh),310px); --track-label:.14em;
+}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:calc(var(--nav) + 12px)}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.6 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+img,svg,video,canvas{max-width:100%;display:block}
+a{color:inherit}
+h1,h2,h3,h4{font-family:Montserrat,Inter,sans-serif;font-weight:300;letter-spacing:-.015em;line-height:1.06;margin:0;text-wrap:balance}
+h1{font-size:var(--fs-display)}
+h2{font-size:var(--fs-head)}
+h3{font-size:var(--fs-sub);font-weight:300;line-height:1.3}
+p{margin:0 0 16px}
+.lead{font:300 var(--fs-sub)/1.55 Montserrat,Inter,sans-serif;color:var(--soft);max-width:36em}
+.wrap{max-width:1240px;margin:0 auto;padding-inline:max(5vw,24px)}
+.band{padding-block:clamp(64px,9vw,128px)}
+.band.tight{padding-block:clamp(40px,5vw,72px)}
+.caps{font:500 var(--fs-label)/1 Inter,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--slate-d)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* buttons: the one navy lives here and on links */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:52px;padding:0 24px;border-radius:999px;border:1px solid transparent;background:var(--accent);color:#fff;font:500 16px Inter,sans-serif;text-decoration:none;cursor:pointer;box-shadow:0 12px 26px -12px rgba(24,33,53,.75),inset 0 1px 0 rgba(255,255,255,.22);transition:transform .18s ease,box-shadow .18s ease,background .18s}
+.btn:hover{background:var(--accent-d);transform:translateY(-2px);box-shadow:0 18px 32px -14px rgba(24,33,53,.85),inset 0 1px 0 rgba(255,255,255,.22)}
+.btn:active{transform:translateY(0)}
+.btn.ghost{background:var(--glass);color:var(--ink);border:1px solid rgba(255,255,255,.7);box-shadow:0 8px 20px -14px rgba(31,39,51,.5);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.btn.ghost:hover{background:var(--glass-b);color:var(--ink)}
+/* on the slate blue: the same navy, with a white hairline so the shape reads against the blue */
+.btn.onblue,.hero .acts .btn{border-color:rgba(255,255,255,.55);box-shadow:0 14px 30px -12px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.22)}
+/* on the deep blue of the serum screens the click target is white */
+.btn.light{background:#fff;color:var(--accent);box-shadow:0 14px 30px -14px rgba(0,0,0,.55)}
+.btn.light:hover{background:#eef2f8;color:var(--accent)}
+.link{color:var(--accent);font-weight:500;text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:1px}
+.link:hover{color:var(--accent-d)}
+.btn:focus-visible,.link:focus-visible,input:focus-visible,button:focus-visible,summary:focus-visible,label:focus-within{outline:3px solid var(--accent-soft);outline-offset:3px}
+
+/* preview bar, removed at launch */
+.preview{background:var(--slate-ink);color:#d9e0ec;font-size:var(--fs-label);font-weight:500;text-align:center;padding:8px 16px}
+.preview b{color:#fff;font-weight:500}
+
+/* header: the menu item of the section on screen is underlined (RA·NUE; its tick ruler was dropped 12-13) */
+.nav{position:sticky;top:0;z-index:20;height:var(--nav);display:flex;align-items:center;transition:background .25s,box-shadow .25s,border-color .25s;border-bottom:1px solid transparent}
+.nav.on{background:rgba(243,239,232,.8);backdrop-filter:blur(14px) saturate(150%);-webkit-backdrop-filter:blur(14px) saturate(150%);border-color:var(--line)}
+.nav.blue{color:#fff;background:rgba(74,93,121,.94)}
+.nav.blue.on{background:rgba(74,93,121,.82);border-color:rgba(255,255,255,.14)}
+.nav .wrap{display:flex;align-items:center;gap:24px;width:100%}
+.mark{font:300 var(--fs-sub) Montserrat,sans-serif;letter-spacing:.4em;text-decoration:none;margin-right:auto;padding-left:8px}
+.nav nav{display:flex;gap:24px;font-size:var(--fs-label);font-weight:500;letter-spacing:var(--track-label);text-transform:uppercase}
+.nav nav a{text-decoration:none;opacity:.8;padding:4px 0;text-underline-offset:9px;text-decoration-thickness:2px;transition:opacity .2s}
+.nav nav a:hover,.nav nav a[aria-current],.nav nav a.on{opacity:1}
+.nav nav a.on{text-decoration:underline;text-decoration-color:var(--accent)}
+.nav.blue nav a.on{text-decoration-color:#fff}
+.nav .btn{min-height:40px;padding:0 16px;gap:8px;font-size:var(--fs-body)}
+@media(max-width:900px){.nav nav{display:none}}
+
+/* hero (home): her slate blue, kept. The path with circles is her element, redrawn. The facts row sits in it. */
+.hero{position:relative;background:linear-gradient(165deg,#6e829b 0%,#5f7390 45%,#536783 100%);color:#fff;overflow:hidden;min-height:calc(100svh - var(--nav));display:flex;flex-direction:column;justify-content:center}
+.hero::before{content:"";position:absolute;inset:0;background:radial-gradient(60% 70% at 78% 30%,rgba(255,255,255,.16),transparent 70%),radial-gradient(40% 50% at 15% 90%,rgba(38,50,74,.4),transparent 70%);pointer-events:none}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:clamp(24px,5vw,72px);align-items:center;padding-block:clamp(40px,6vw,80px) clamp(24px,3vw,40px);position:relative;width:100%}
+.hero .kick{color:#e3e9f3;font:500 13px/1 Inter,sans-serif;letter-spacing:.2em;text-transform:uppercase;margin-bottom:26px}
+.hero h1{color:#fff}
+.hero .lead{color:#fff;margin:24px 0 32px;max-width:30em}
+.hero .acts{display:flex;flex-wrap:wrap;gap:16px 24px;align-items:center}
+.hero .acts .btn{gap:8px;padding:0 24px}
+.hero .note{margin-top:30px;color:#e4eaf3;font-size:13px;letter-spacing:.06em;text-transform:uppercase}
+.signal{position:relative;aspect-ratio:1/1;width:min(100%,560px);justify-self:end}
+.signal svg{width:100%;height:100%;overflow:visible}
+.signal .trail{fill:none;stroke:rgba(255,255,255,.55);stroke-width:1.6}
+.signal .dot{fill:#fff;opacity:.9}
+/* SYSTEM: the accent stays on the two buttons; the drawing is white only */
+.signal .dot.big{fill:#fff}
+.signal .halo{fill:none;stroke:rgba(255,255,255,.28);stroke-width:1}
+.signal .drift{animation:drift 14s ease-in-out infinite;transform-origin:50% 50%}
+@keyframes drift{0%,100%{transform:translate(0,0) rotate(0deg)}50%{transform:translate(0,-14px) rotate(-1.5deg)}}
+.hero .hfacts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;padding-block:0 clamp(32px,4vw,56px);position:relative}
+/* a plain strip, not cards: the design review's landing rule is no cards in the hero (skills audit 2026-12-17) */
+.hfacts div{display:flex;gap:12px;align-items:center;border-top:1px solid rgba(255,255,255,.28);padding:16px 16px 4px 0;font-size:var(--fs-body);color:#fff}
+.hfacts div small{display:block;color:#eef2f8;font-size:var(--fs-label);font-weight:500;letter-spacing:var(--track-label);text-transform:uppercase;margin-top:4px}
+.hfacts svg{flex:none;width:26px;height:26px;stroke:#fff;fill:none;stroke-width:1.4;opacity:.9}
+/* FIRST SCREEN (2026-12-17, his "that first screen has to be an eye catcher"), built from Adrian Partain's after-frame
+   (_system/video/ig-Dg0tyH9TI6_, f_07): one giant word run behind one huge subject, the sentence at heading size under
+   it, one accent used on the cap and the button. The look, named on purpose: FROSTED LAB GLASS, a clean lab at first
+   light. Deep slate haze, her cream, thin Montserrat, and the giant name seen through the glass of the vial.
+   The vial is drawn (like the cards) until her photos arrive; the preview bar says so. */
+.hero{background:linear-gradient(165deg,#5a6d8c 0%,#47597a 48%,#34425c 100%)}
+.hero::before{background:radial-gradient(34% 62% at 79% 44%,rgba(232,240,252,.26),transparent 72%),radial-gradient(40% 50% at 12% 95%,rgba(20,28,44,.45),transparent 70%)}
+.hero .hstage{--vh:min(calc(100svh - var(--nav) - 176px),720px);--vw:calc(var(--vh) * .378);grid-template-columns:minmax(0,1fr) var(--vw);grid-template-rows:auto 1fr;column-gap:48px;row-gap:0;align-items:end;padding-block:48px 0}
+/* the letters spread edge to edge, so the U always runs behind the vial whatever the screen */
+.hero .giant{grid-column:1/-1;grid-row:1;align-self:start;display:flex;justify-content:space-between;margin:0 -.22em 0 -.04em;font:200 var(--fs-giant)/.82 Montserrat,Inter,sans-serif;color:#fff;white-space:nowrap;
+  text-shadow:0 0 18px rgba(255,255,255,.42),0 0 72px rgba(190,210,240,.38);position:relative;z-index:0;user-select:none}
+.hero .copy{grid-column:1;grid-row:2;position:relative;z-index:2;padding:24px 0 40px;max-width:640px}
+.hero h1{font-size:var(--fs-head);line-height:1.06}
+.hero .lead{font:400 var(--fs-body)/1.6 Inter,sans-serif;margin:16px 0 24px;max-width:34em}
+/* the vial: glass that frosts the giant word behind it, a silver crimp, the navy cap (the accent), the powder cake */
+.v{grid-column:2;grid-row:1/3;align-self:start;position:relative;z-index:1;width:var(--vw);height:var(--vh);margin-top:16px}
+.v>i,.v-label{position:absolute;display:block}
+.v-cap{left:19.6%;width:60.8%;top:0;height:10.2%;border-radius:10% 10% 6% 6%/22% 22% 10% 10%;background:linear-gradient(90deg,#0b0f18 0%,#26324a 34%,#3b4c6e 46%,#0b0f18 100%);box-shadow:inset 0 3px 0 rgba(255,255,255,.18)}
+.v-crimp{left:12.5%;width:75%;top:8.8%;height:7.4%;border-radius:6%/18%;background:linear-gradient(90deg,#8592a4 0%,#eef2f7 24%,#b4bfcc 46%,#f7f9fb 70%,#7c889a 100%);box-shadow:0 4px 8px rgba(10,20,40,.25)}
+.v-neck{left:21.4%;width:57.2%;top:16%;height:8.6%}
+.v-body{left:0;width:100%;top:23.6%;height:76.4%;border-radius:24% 24% 18% 18%/11% 11% 6% 6%}
+.v-neck,.v-body{background:linear-gradient(90deg,rgba(255,255,255,.34) 0%,rgba(255,255,255,.1) 14%,rgba(255,255,255,.05) 52%,rgba(255,255,255,.14) 84%,rgba(255,255,255,.38) 100%);
+  border:1.5px solid rgba(255,255,255,.62);backdrop-filter:blur(7px) brightness(1.06);-webkit-backdrop-filter:blur(7px) brightness(1.06);
+  box-shadow:inset 8px 0 16px rgba(255,255,255,.22),inset -12px 0 24px rgba(255,255,255,.16)}
+.v-body{box-shadow:inset 8px 0 16px rgba(255,255,255,.22),inset -12px 0 24px rgba(255,255,255,.16),0 48px 64px -32px rgba(8,14,28,.7)}
+.v-body::before{content:"";position:absolute;left:10%;top:6%;bottom:8%;width:6%;border-radius:8px;background:linear-gradient(180deg,rgba(255,255,255,.75),rgba(255,255,255,.12));filter:blur(1px)}
+.v-cake{left:7%;width:86%;top:82%;height:15.2%;border-radius:4% 4% 14% 14%/10% 10% 30% 30%;background:linear-gradient(180deg,#fdfbf7 0%,#f1ebe0 70%,#e4dccd 100%);box-shadow:inset 0 2px 0 #fff,0 1px 0 rgba(255,255,255,.4)}
+.v-label{left:9%;width:82%;top:38.5%;height:36%;border-radius:4px;background:#fbfaf6;color:var(--ink);box-shadow:0 1px 0 rgba(0,0,0,.06);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-align:center;padding:8px}
+/* the label is printed in plain ink, so the navy stays on the cap and the button only */
+.v-label .vl-brand,.v-label .vl-lot,.v-label .vl-ruo{font:500 var(--fs-label)/1.3 Inter,sans-serif;letter-spacing:var(--track-label);text-transform:uppercase;color:var(--ink)}
+.v-label .vl-brand{letter-spacing:.34em;margin-right:-.34em;margin-bottom:8px}
+.v-label b{font:300 var(--fs-sub)/1.2 Montserrat,Inter,sans-serif;color:var(--ink)}
+.v-label .vl-mg{font:400 var(--fs-body)/1.3 Inter,sans-serif;color:var(--ink)}
+.v-label .vl-ruo{margin-top:8px}
+.hero .pane{grid-column:2;grid-row:2;align-self:end;justify-self:start;position:relative;z-index:3;margin:0 0 15% calc(var(--vw) * -.42);width:260px;
+  background:rgba(30,40,60,.8);border:1px solid rgba(255,255,255,.3);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-radius:14px;padding:16px;font-size:var(--fs-body);color:#f1f4f9;box-shadow:0 20px 40px -24px rgba(0,0,0,.5)}
+.hero .pane b{display:block;font:500 var(--fs-label)/1 Inter,sans-serif;letter-spacing:var(--track-label);text-transform:uppercase;color:#fff;margin-bottom:8px}
+@media(max-width:860px){.hero{min-height:0}
+  .hero .hstage{--vh:min(56svh,470px);grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto auto;padding-block:32px 0}
+  .hero .giant{grid-row:1;margin-right:-.1em}
+  .v{grid-column:1;grid-row:1/3;justify-self:end;margin:calc(var(--fs-giant) * .95) 0 0}
+  /* beside the vial, not over it (12-17: it covered the vial's foot on a phone) */
+  .hero .pane{grid-column:1;grid-row:2;align-self:end;justify-self:start;margin:0 0 24px;width:calc(100% - var(--vw) - 16px)}
+  .hero .copy{grid-column:1;grid-row:3;padding:24px 0 32px;max-width:none}
+  .v-label{padding:4px;gap:2px}.v-label .vl-brand{margin-bottom:4px}.v-label .vl-ruo{margin-top:4px}.v-label .vl-lot,.v-label .vl-ruo{letter-spacing:.06em}
+  .v-label .vl-mg{font:500 var(--fs-label)/1.3 Inter,sans-serif}
+  .v-label b{font:400 var(--fs-body)/1.2 Inter,sans-serif}}
+@media(max-width:760px){.hero .hfacts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.hero .hfacts{grid-template-columns:minmax(0,1fr)}.hfacts div{padding:12px 0}}
+
+/* section heads */
+.head{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:16px 32px;margin-bottom:clamp(24px,3.333vw,48px)}
+.head p{margin:0;color:var(--soft);max-width:32em;font:300 var(--fs-sub)/1.55 Montserrat,Inter,sans-serif}
+
+/* the range: plain cards, Typology-plain, one vial each. The vial lifts and turns on hover (Peptriva). */
+.range{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.card{background:var(--white);border:1px solid var(--line);border-radius:var(--r);padding:24px;display:flex;flex-direction:column;gap:16px;position:relative;transition:transform .3s ease,box-shadow .3s ease;min-height:100%}
+.card:hover{transform:translateY(-5px);box-shadow:0 34px 56px -36px rgba(38,50,74,.6)}
+.card .vial{aspect-ratio:1/1.15;display:grid;place-items:center;background:radial-gradient(70% 60% at 50% 70%,#fff,var(--paper-2) 100%);border-radius:12px;padding:16px;overflow:hidden;transition:background .3s}
+.card .vial svg,.card .vial img{height:100%;width:auto;max-width:100%;transition:transform .5s cubic-bezier(.2,.7,.2,1),filter .5s ease;filter:drop-shadow(0 14px 14px rgba(38,50,74,.16))}
+.card:hover .vial svg,.card:hover .vial img{transform:translateY(-9px) scale(1.07) rotate(-4deg);filter:drop-shadow(0 28px 22px rgba(38,50,74,.3))}
+.card h3{letter-spacing:-.01em}
+.card .spec{color:var(--soft);margin:0}
+.card .ruo{font-size:var(--fs-label);font-weight:500;color:var(--soft);border-top:1px solid var(--line);padding-top:12px;margin-top:auto;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.card .ruo .btn{min-height:40px;padding:0 16px}
+@media(max-width:1000px){.range{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.range{gap:12px}.card{padding:12px;gap:12px}.card .vial{padding:8px}.card .ruo{flex-wrap:wrap}}
+
+/* scroll film: the vial assembles as the page scrolls (Truekind's pinned scene) */
+.film{position:relative;height:240svh;background:linear-gradient(180deg,var(--paper) 0%,var(--paper-2) 100%)}
+.film .stick{position:sticky;top:var(--nav);height:calc(100svh - var(--nav));display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:clamp(20px,5vw,80px);overflow:hidden}
+.film .stage{display:grid;place-items:center;height:100%}
+.film .stage svg{height:min(78svh,720px);width:auto;max-width:100%;overflow:visible}
+.film .chapters{position:relative;display:grid}
+.film .ch{grid-area:1/1;opacity:0;visibility:hidden;transform:translateY(18px);transition:opacity .35s ease,transform .35s ease,visibility 0s .35s;display:flex;flex-direction:column;justify-content:center}
+.film .ch.on{opacity:1;visibility:visible;transform:none;transition-delay:0s}
+.film .ch h2{margin-bottom:16px}
+.film .ch p:not(.caps){color:var(--soft);max-width:28em;font:300 var(--fs-sub)/1.55 Montserrat,Inter,sans-serif}
+/* the three stages as one lit list under the words (Tidemark's stage card), instead of a label stamped above each title */
+.film .prog{list-style:none;margin:32px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;max-width:560px}
+.film .prog li{display:grid;gap:12px;align-content:start}
+.film .prog span{font:500 var(--fs-label)/1.4 Inter,sans-serif;letter-spacing:var(--track-label);text-transform:uppercase;color:var(--soft);transition:color .3s ease}
+.film .prog li.on span{color:var(--ink)}
+.film .prog i{width:100%;height:3px;background:var(--line);border-radius:3px;overflow:hidden;display:block}
+.film .prog i b{display:block;height:100%;width:0;background:var(--ink);transition:width .2s linear}
+/* the drawn vial: glass with a highlight, a glossy cap, a shadow under it */
+.vb .ln{fill:none;stroke:var(--slate-ink);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;opacity:.7}
+.vb .glass{fill:url(#vGlassG)}
+.vb .cake{fill:url(#vCakeG);stroke:#d9d4c9;stroke-width:.8}
+.vb .crimp{fill:url(#vCrimpG)}
+.vb .cap{fill:url(#vCapG)}
+.vb .shine{fill:url(#vShineG);pointer-events:none}
+.vb .lbl{fill:#fff;stroke:#d9d4c9;stroke-width:.8}
+.vb .ground{fill:url(#vGroundG)}
+.vb text{font-family:Montserrat,Inter,sans-serif;fill:var(--ink)}
+@media(max-width:860px){.film{height:220svh}.film .stick{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;align-content:stretch;padding-top:8px;padding-bottom:24px;gap:8px}.film .stage{height:auto;min-height:0}.film .stage svg{height:min(44svh,360px)}.film .chapters{flex:none}.film .ch{justify-content:flex-start}.film .ch p:not(.caps){font:400 var(--fs-body)/1.6 Inter,sans-serif;max-width:none}.film .prog{margin-top:16px;gap:12px}.film .ch h2{font-size:var(--fs-head)}}
+
+/* the standard: bento of glass tiles (Peptriva's grid, in her colours), with the lot lookup and the sample
+   certificate as one panel under it (BlackLabs's "holding a vial" strip + Peptriva's PASS table) */
+.standard{background:linear-gradient(180deg,#5d7190,#4a5d7a);color:#fff;position:relative;overflow:hidden}
+.standard::before{content:"";position:absolute;inset:-20% -10%;background:radial-gradient(35% 40% at 20% 20%,rgba(255,255,255,.14),transparent 70%),radial-gradient(30% 40% at 85% 80%,rgba(38,50,74,.45),transparent 70%);pointer-events:none}
+.standard .wrap{position:relative}
+.standard .head p{color:#dfe5ef}
+.standard h2{color:#fff}
+/* compressed 2026-12-17 (Adrian Partain's steps: out of the small cards, one subject per screen, one grid): the six
+   glass tiles became a ruled spec sheet on the band, set beside the one paper, the lot lookup with its certificate */
+.std{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:48px;align-items:start}
+.rule h3{font:300 var(--fs-sub)/1.3 Montserrat,Inter,sans-serif;color:#fff;margin:0 0 12px}
+.rule-lead p{color:#dfe5ef;margin:0 0 32px;max-width:32em}
+.spec{list-style:none;margin:0;padding:0}
+.spec li{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr);gap:16px;border-top:1px solid rgba(255,255,255,.28);padding:16px 0}
+.spec li:last-child{border-bottom:1px solid rgba(255,255,255,.28)}
+.spec b{font:300 var(--fs-sub)/1.3 Montserrat,Inter,sans-serif;color:#fff}
+.spec span{color:#dfe5ef}
+@media(max-width:900px){.std{grid-template-columns:minmax(0,1fr);gap:40px}}
+@media(max-width:520px){.spec li{grid-template-columns:minmax(0,1fr);gap:4px}}
+/* one screen on a computer (his note 2026-12-17: "fits the screen at once"): the rule and the five specs run as one ruled
+   strip, and the lookup sits beside its certificate, so the band is about 830 px tall instead of 1268 */
+@media(min-width:1200px){
+  .standard{padding-block:32px}
+  .standard .head{flex-wrap:nowrap;margin-bottom:16px}.standard .head p{max-width:30em}
+  .std{grid-template-columns:minmax(0,1fr);gap:16px}
+  .rule{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,.9fr) minmax(0,1.1fr) minmax(0,1.3fr) minmax(0,1fr);gap:0 24px}
+  .rule-lead{grid-column:1/-1;display:flex;gap:24px;align-items:baseline;margin-bottom:12px}
+  .rule-lead h3{flex:none;margin:0}.rule-lead p{margin:0;max-width:none}
+  .spec{display:contents}
+  .spec li{display:block;padding:12px 0 0}.spec li:last-child{border-bottom:0}
+  .spec b{display:block;margin-bottom:8px}
+  .std .lookup{grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr)}
+  .std .coa{border-top:0;border-left:1px solid var(--line);padding:32px}
+  .std .coa .top{margin-bottom:4px}
+  .std .coa td{padding:8px 0}
+  .std .coa dl{grid-template-columns:repeat(5,minmax(0,1fr));margin-top:12px;padding-top:12px}
+}
+.lookup{background:var(--white);color:var(--ink);border-radius:var(--r);display:grid;grid-template-columns:minmax(0,1fr);overflow:hidden;box-shadow:0 40px 80px -50px rgba(0,0,0,.6)}
+.lookup .ask{padding:clamp(24px,2.778vw,40px)}
+.lookup .ask h3{margin-bottom:12px}
+.lookup .ask p{color:var(--soft)}
+.lookup form{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.lookup input{flex:1;min-width:180px;min-height:52px;border-radius:999px;border:1px solid var(--line);background:var(--paper);padding:0 24px;font:16px Inter,sans-serif;color:var(--ink)}
+.lookup .out{margin-top:12px;color:var(--soft);min-height:24px}
+.refs{margin-top:16px;color:var(--soft);line-height:1.5;border-top:1px solid var(--line);padding-top:16px}
+.refs summary{cursor:pointer;color:var(--ink);font-weight:500}
+.refs ul{padding-left:16px;margin:8px 0}
+.refs li{margin:8px 0}
+.refs a{color:var(--accent)}
+.coa{background:var(--paper);border-top:1px solid var(--line);padding:clamp(24px,2.778vw,40px);position:relative}
+.coa .top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.coa .tag{font:500 var(--fs-label)/1 Inter,sans-serif;letter-spacing:var(--track-label);text-transform:uppercase;color:var(--slate-d);border:1px dashed var(--slate);border-radius:999px;padding:8px 12px;white-space:nowrap}
+.coa .big{font:300 var(--fs-head)/1 Montserrat,sans-serif;letter-spacing:-.02em}
+.coa .big small{font:500 var(--fs-label) Inter,sans-serif;letter-spacing:var(--track-label);text-transform:uppercase;color:var(--soft);margin-left:8px}
+.coa table{width:100%;border-collapse:collapse;margin-top:16px}
+.coa td{padding:12px 0;border-top:1px solid var(--line);vertical-align:middle}
+.coa td:first-child{color:var(--soft);width:38%}
+.coa td:last-child{text-align:right;width:22%}
+.coa .pass{display:inline-block;font:500 var(--fs-label)/1 Inter,sans-serif;letter-spacing:var(--track-label);text-transform:uppercase;padding:4px 8px;border-radius:999px;background:#e2efe6;color:#1f5f38}
+.coa dl{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px 16px;margin:16px 0 0;padding-top:16px;border-top:1px solid var(--line)}
+.coa dt{font-size:var(--fs-label);font-weight:500;letter-spacing:var(--track-label);text-transform:uppercase;color:var(--soft)}
+.coa dd{margin:2px 0 0}
+@media(max-width:520px){.coa dl{grid-template-columns:1fr 1fr}}
+
+/* the light-ray blue from her own listing art: a bright centre behind the product, deep navy at the edges, soft
+   diagonal light bands. Used behind the serum on both pages. --gx/--gy place the bright centre. */
+.rays{position:relative;overflow:hidden;isolation:isolate;color:#fff;--gx:50%;--gy:50%;--rx:44%;--ry:62%}
+.rays::before{content:"";position:absolute;inset:0;z-index:-2;background:radial-gradient(var(--rx) var(--ry) at var(--gx) var(--gy),#f1f6fc 0%,#c7ddf4 24%,#6ea1dc 52%,#2a5aa6 78%,#122f66 100%)}
+.rays::after{content:"";position:absolute;inset:-25%;z-index:-1;background:linear-gradient(112deg,transparent 26%,rgba(255,255,255,.34) 34%,transparent 42%),linear-gradient(112deg,transparent 48%,rgba(255,255,255,.2) 55%,transparent 62%),linear-gradient(112deg,transparent 66%,rgba(255,255,255,.28) 74%,transparent 84%);filter:blur(36px);mix-blend-mode:screen;pointer-events:none}
+.rays.move::after{animation:rays 46s ease-in-out infinite alternate}
+@keyframes rays{from{transform:translateX(-3%)}to{transform:translateX(3%)}}
+
+/* serum teaser on the home page: her listing's layout, the benefits as icon rows beside the bottle */
+.teaser{--gx:74%;--gy:50%;--rx:34%;--ry:60%}
+.teaser .wrap>div:first-child{text-shadow:0 1px 14px rgba(8,30,80,.55)}
+.teaser .btn{text-shadow:none}
+.teaser .wrap{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:clamp(24px,5vw,72px);align-items:center;position:relative}
+.teaser h2{color:#fff;margin:0 0 16px}
+.teaser .lead{color:#f2f6fc;margin-bottom:8px}
+.perks{list-style:none;margin:24px 0 32px;padding:0;display:grid;gap:16px}
+.perks li{display:grid;grid-template-columns:44px minmax(0,1fr);gap:2px 16px;align-items:center}
+.perks svg{grid-row:span 2;width:40px;height:40px;stroke:#fff;fill:none;stroke-width:1.3;stroke-linecap:round;stroke-linejoin:round}
+.perks b{font:300 var(--fs-sub)/1.3 Montserrat,Inter,sans-serif}
+.perks span{color:#eef3fa}
+.teaser .pic{display:grid;place-items:center;position:relative}
+.teaser .pic img{height:min(68svh,560px);width:auto;filter:drop-shadow(0 46px 50px rgba(5,25,70,.6))}
+@media(max-width:860px){.teaser{--gx:50%;--gy:76%;--rx:70%;--ry:30%}.teaser .wrap{grid-template-columns:minmax(0,1fr)}.teaser .pic img{height:min(50svh,420px)}}
+
+/* story: a photo with the quote on it, her sentence as the statement, the four things she is deliberate about */
+/* the photo out of its rounded card (Adrian Partain, step 2): full height of the band, out to the page edge */
+.story{overflow:clip;--bp:clamp(64px,9vw,128px);--edge:calc(max(5vw,24px) + max(0px,(100vw - 1240px) / 2))}
+.story .wrap{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(32px,5vw,72px);align-items:center}
+.story .pics{position:relative;align-self:stretch;min-height:480px;margin:calc(-1 * var(--bp)) 0 calc(-1 * var(--bp)) calc(-1 * var(--edge))}
+.story .pics img{position:absolute;object-fit:cover}
+.story .pics .p1{inset:0;width:100%;height:100%}
+.story .pics .p2{right:24px;bottom:24px;width:36%;aspect-ratio:1;height:auto;border:6px solid var(--paper)}
+@media(min-width:1200px){.story{--bp:32px;padding-block:var(--bp)}.story .wrap{grid-template-columns:minmax(0,4fr) minmax(0,8fr)}.story .wrap .quote{margin-top:16px}.story .delib{margin-top:16px}}
+.story h2{margin-bottom:16px}
+.story .lead{margin-bottom:0}
+.delib{list-style:none;margin:32px 0 0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:16px 32px}
+.delib li{border-top:1px solid var(--line);padding-top:16px}
+.delib b{display:block;font:300 var(--fs-sub)/1.3 Montserrat,Inter,sans-serif;margin-bottom:4px}
+.delib span{color:var(--soft)}
+.story .quote{margin:32px 0 0;padding:4px 0 4px 24px;border-left:1px solid var(--slate);font:300 var(--fs-sub)/1.4 Montserrat,sans-serif}
+.story .quote footer{font:500 var(--fs-label) Inter,sans-serif;letter-spacing:var(--track-label);text-transform:uppercase;color:var(--soft);margin-top:12px}
+@media(max-width:860px){.story .wrap{grid-template-columns:minmax(0,1fr)}.story .pics{min-height:0;height:min(56svh,460px);margin:calc(-1 * var(--bp)) calc(-1 * max(5vw,24px)) 0}}
+@media(max-width:520px){.delib{grid-template-columns:1fr}}
+
+/* contact */
+.contact{background:var(--paper-2)}
+.contact .wrap{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(32px,6.667vw,96px)}
+.contact address{font-style:normal;color:var(--soft);line-height:1.8;margin-top:24px}
+.contact address b{display:block;color:var(--ink);font-weight:500}
+.form{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.form label{display:grid;gap:8px;font-size:var(--fs-label);font-weight:500;letter-spacing:var(--track-label);text-transform:uppercase;color:var(--soft)}
+.form label.full{grid-column:1/-1}
+.form input,.form textarea{min-height:50px;border-radius:12px;border:1px solid var(--line);background:var(--white);padding:12px 16px;font:16px Inter,sans-serif;color:var(--ink);width:100%}
+.form textarea{min-height:130px;resize:vertical}
+.form .send{grid-column:1/-1;display:flex;align-items:center;gap:24px;flex-wrap:wrap}
+.form .msg{font-size:var(--fs-label);font-weight:500;color:var(--soft)}
+@media(max-width:860px){.contact .wrap{grid-template-columns:minmax(0,1fr)}.form{grid-template-columns:1fr}}
+
+/* footer */
+footer.site{background:var(--slate-ink);color:#c8d1df;padding:56px 0 48px}
+@media(max-width:760px){footer.site{padding-bottom:120px}}
+footer.site .wrap{display:grid;grid-template-columns:2fr 1fr 1fr;gap:32px}
+footer.site .mark{color:#fff;display:inline-block;margin-bottom:12px}
+footer.site h4{font:500 var(--fs-label)/1 Inter,sans-serif;letter-spacing:var(--track-label);text-transform:uppercase;color:#fff;margin-bottom:16px}
+footer.site a{color:#e2e8f2;text-decoration:none;display:block;margin-bottom:8px}
+footer.site a:hover{color:#fff;text-decoration:underline}
+footer.site .legal{grid-column:1/-1;border-top:1px solid rgba(255,255,255,.14);padding-top:24px;font-size:var(--fs-label);font-weight:500;color:#aab6c8;line-height:1.6}
+@media(max-width:760px){footer.site .wrap{grid-template-columns:1fr 1fr}footer.site .wrap>div:first-child{grid-column:1/-1}}
+
+/* reveals: fire at three-quarters up the screen, never on the first screen */
+[data-reveal]{opacity:0;transform:translateY(22px);transition:opacity .7s cubic-bezier(.2,.7,.2,1),transform .7s cubic-bezier(.2,.7,.2,1)}
+[data-reveal].revealed{opacity:1;transform:none}
+[data-reveal="2"]{transition-delay:.1s}[data-reveal="3"]{transition-delay:.2s}[data-reveal="4"]{transition-delay:.3s}
+
+/* sticky phone action */
+.sticky-cta{position:fixed;left:0;right:0;bottom:0;z-index:15;display:none;padding:8px 16px calc(8px + env(safe-area-inset-bottom));background:rgba(243,239,232,.85);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line);transform:translateY(110%);transition:transform .3s ease}
+.sticky-cta.show{transform:none}
+.sticky-cta .btn{width:100%}
+@media(max-width:760px){.sticky-cta{display:block}.film .stick{padding-bottom:88px}}
+
+/* placeholders she swaps: dashed, named in the preview bar */
+.ph{border:1px dashed var(--slate);border-radius:6px;padding:0 8px;color:var(--slate-d)}
+.btn .ph{border-color:rgba(255,255,255,.7);color:#fff}
+
+/* ===== serum page: five screens. Hero with the facts row, the bottle scene, the fitter, weeks on a line of
+   circles, questions. ===== */
+.shero{background:linear-gradient(180deg,#fbf9f5 0%,var(--paper) 100%);position:relative;overflow:hidden}
+.shero::before{content:"";position:absolute;inset:0;background:radial-gradient(50% 60% at 70% 40%,rgba(107,127,153,.22),transparent 70%);pointer-events:none}
+.shero .wrap{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,.7fr);gap:clamp(24px,3.333vw,48px);align-items:center;padding-block:clamp(32px,4.444vw,64px) clamp(32px,3.333vw,48px);position:relative}
+.shero .bottle{display:grid;place-items:center;justify-items:end;position:relative;padding-right:24px}
+.shero .bottle img{height:min(calc(100svh - var(--nav) - 264px),640px);min-height:400px;width:auto;filter:drop-shadow(0 40px 50px rgba(38,50,74,.35))}
+.shero .bottle .pane{position:absolute;left:0;bottom:0;background:rgba(251,250,246,.84);border:1px solid rgba(255,255,255,.8);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-radius:14px;padding:16px;box-shadow:0 20px 40px -24px rgba(38,50,74,.5);max-width:240px}
+.shero .bottle .pane b{display:block;font:500 var(--fs-label)/1 Inter,sans-serif;letter-spacing:var(--track-label);text-transform:uppercase;color:var(--slate-d);margin-bottom:8px}
+.shero .kick{color:var(--slate-d);font:500 var(--fs-label)/1 Inter,sans-serif;letter-spacing:var(--track-label);text-transform:uppercase;margin-bottom:24px}
+.shero .lead{margin:24px 0 32px}
+.buy{display:flex;flex-wrap:wrap;align-items:center;gap:16px 24px;margin-bottom:24px}
+.price{font:300 var(--fs-sub)/1.3 Montserrat,Inter,sans-serif;white-space:nowrap}
+.price small{font:500 var(--fs-label) Inter,sans-serif;color:var(--soft);margin-left:8px}
+.shero .fine{font-size:var(--fs-label);font-weight:500;color:var(--soft)}
+.shero .sfacts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0 16px;padding-block:0 clamp(32px,3.333vw,48px);position:relative}
+.sfacts div{border-top:1px solid var(--line);padding:16px 16px 0 0}
+.sfacts b{display:block;font:300 var(--fs-sub)/1.3 Montserrat,Inter,sans-serif;margin-bottom:4px}
+.sfacts span{color:var(--soft)}
+@media(max-width:860px){.shero .wrap{grid-template-columns:minmax(0,1fr)}.shero .bottle{order:-1}.shero .bottle img{height:min(52svh,420px);min-height:0}.shero .bottle{justify-items:center;padding-right:0}.shero .bottle .pane{position:static;margin-top:12px;max-width:none}}
+@media(max-width:760px){.shero .sfacts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* the bottle scene: her light-ray blue fills the screen, the clip plays in the bright centre with a soft round
+   edge, the bottle's facts called out on either side (Peptriva), the four ingredients with her pictures under it */
+.scene{padding-block:clamp(56px,8vw,112px);--gx:50%;--gy:57%;--rx:40%;--ry:46%}
+.scene .head{flex-direction:column;align-items:center;text-align:center;gap:8px;position:relative}
+.scene .head h2{color:#fff;text-shadow:0 2px 24px rgba(8,30,80,.45)}
+.scene .head p{max-width:40em;color:#fff;text-shadow:0 1px 14px rgba(8,30,80,.6)}
+/* the bottle turns with the scroll (scrollcraft scroll film, 2026-12-17). Adrian Partain's move: the picture comes out of the
+   little masked circle and runs full height to the right edge; the title, its line and the four notes share one pinned screen
+   beside it, so the whole scene is one screen instead of three. Static (all notes open) with scripts off or reduced motion. */
+.scene.rays{overflow:clip}
+.scene:has(.turn){padding-block:0 clamp(56px,8vw,112px)}
+.turn{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);align-items:center;
+  /* its own fixed blue: the section's light-ray glow is sized to the whole tall section, so it slid under the pinned words and washed them out */
+  background:linear-gradient(100deg,#122f66 0%,#1d4185 45%,#2a5aa6 75%,#6ea1dc 100%)}
+.turn-copy{display:flex;flex-direction:column;justify-content:center;gap:32px;padding:48px 32px 48px calc(max((100vw - 1240px) / 2, 0px) + max(5vw, 24px))}
+.turn .head{align-items:flex-start;text-align:left;margin:0}
+.turn .head h2,.turn .head p{max-width:none}
+.turn-steps{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.turn-steps li{border-left:2px solid rgba(255,255,255,.28);padding:8px 0 8px 24px;transition:opacity .3s ease,border-color .3s ease}
+.turn-steps b{display:block;font:300 var(--fs-sub)/1.3 Montserrat,Inter,sans-serif;color:#fff}
+.turn-steps li>span{display:block;color:#e4ecf7;margin-top:4px}
+.turn-steps .ph{border-color:rgba(255,255,255,.7);color:#fff}
+.turn-media{position:relative;aspect-ratio:960/928;width:100%;justify-self:end}
+.turn-media img,.turn-media canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.turn-media canvas{opacity:0}
+.turn.go{height:300svh;align-items:start}
+.turn.go .turn-copy,.turn.go .turn-media{position:sticky;top:var(--nav);height:calc(100svh - var(--nav))}
+.turn.go .turn-media{width:auto;max-width:100%}
+.turn.go .turn-media canvas{opacity:1}
+.turn.go .turn-steps li{opacity:.5}
+.turn.go .turn-steps li>span{max-height:0;overflow:hidden;opacity:0;margin-top:0;transition:max-height .35s ease,opacity .3s ease,margin-top .35s ease}
+.turn.go .turn-steps li.on{opacity:1;border-left-color:#fff}
+.turn.go .turn-steps li.on>span{max-height:4em;opacity:1;margin-top:4px}
+.ings{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-top:clamp(32px,3.333vw,48px)}
+.ings div{background:rgba(255,255,255,.8);border:1px solid rgba(255,255,255,.95);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-radius:16px;overflow:hidden;box-shadow:0 22px 40px -28px rgba(5,25,70,.6);color:var(--ink);padding:0 16px 16px}
+.ings img{width:calc(100% + 32px);max-width:none;margin:0 -16px 16px;height:118px;object-fit:cover}
+.ings h3{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:baseline}
+.ings h3 em{font:500 var(--fs-label) Inter,sans-serif;color:var(--slate-deep)}
+.ings p{margin:8px 0 0;color:var(--slate-deep)}
+@media(max-width:900px){.scene{--gy:50%;--rx:70%;--ry:30%}.turn,.turn.go{display:flex;flex-direction:column;align-items:stretch;background:linear-gradient(180deg,#2a5aa6 0%,#1d4185 40%,#122f66 100%)}.turn-copy{display:contents}.turn .head{order:0;padding:48px max(5vw,24px) 32px}.turn-media{order:1;width:100%}.turn-steps{order:2;padding:24px max(5vw,24px) 0}.turn.go{height:auto;--pad:max(0px,(100svh - var(--nav) - 72px - 96.67vw - 136px) / 2)}.turn.go .turn-media{top:calc(var(--nav) + var(--pad))}.turn.go::after{content:"";order:3;flex:none;height:170svh}.turn.go .turn-media{height:auto;width:100%;max-width:none;aspect-ratio:960/928}.turn.go .turn-steps{position:sticky;top:calc(var(--nav) + var(--pad) + 96.67vw);height:auto;display:block;min-height:120px;padding:16px max(5vw,24px) 0}.turn.go .turn-steps li{position:absolute;left:max(5vw,24px);right:max(5vw,24px);top:16px;opacity:0;visibility:hidden}.turn.go .turn-steps li.on{opacity:1;visibility:visible}.ings{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:480px){.ings{grid-template-columns:minmax(0,1fr)}}
+/* wide screens: the four ingredients fill the empty space left of the pinned words (his note 2026-12-17), pinned with them,
+   instead of sitting in a row under the scene */
+@media(min-width:1600px){
+  .scene:has(.turn){display:grid;grid-template-columns:clamp(340px,22vw,440px) minmax(0,1fr);padding-block:0}
+  .scene:has(.turn){background:linear-gradient(90deg,#0f2a5e 0%,#122f66 18%,#1d4185 42%,#2a5aa6 70%,#6ea1dc 100%)}
+  .scene:has(.turn)::before,.scene:has(.turn)::after{display:none}
+  .scene:has(.turn)>.turn{grid-column:2;grid-row:1;background:none}
+  .scene:has(.turn)>.wrap{grid-column:1;grid-row:1;align-self:start;position:sticky;top:var(--nav);height:calc(100svh - var(--nav));max-width:none;width:100%;margin:0;padding:32px 0 32px max(2.5vw,24px);display:flex;align-items:center}
+  .turn-copy{padding-left:40px}
+  .scene .ings{grid-template-columns:minmax(0,1fr);gap:12px;margin:0;width:100%}
+  .scene .ings div{display:grid;grid-template-columns:88px minmax(0,1fr);column-gap:16px;align-content:start;padding:12px}
+  .scene .ings img{grid-row:1/3;width:88px;height:88px;margin:0;border-radius:10px}
+  .scene .ings p{margin-top:4px}
+  /* pinned, so no reveal: the lowest card sat under the reveal line on 900 px tall screens and never appeared */ .scene .ings [data-reveal]{opacity:1;transform:none}
+}
+
+/* routine fitter: the free sample. Tap what you use; the panel draws your morning and night with the serum in
+   its place (not a form, a routine to look at). */
+.fit{background:var(--paper-2);border-top:1px solid var(--line)}
+.fit .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:clamp(24px,5vw,72px);align-items:start}
+.fit h2{margin-bottom:16px}
+.picks{display:flex;flex-wrap:wrap;gap:8px;margin-top:24px}
+.pick{position:relative;cursor:pointer}
+.pick input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
+.pick span{display:grid;grid-template-columns:18px auto;align-items:center;column-gap:8px;row-gap:1px;border:1px solid var(--line);background:var(--white);border-radius:999px;padding:12px 16px;transition:background .15s,color .15s,border-color .15s,transform .15s}
+.pick span::before{content:"";grid-row:span 2;width:18px;height:18px;border-radius:50%;border:1.5px solid var(--slate);flex:none;background:#fff;transition:box-shadow .15s}
+.pick:hover span{transform:translateY(-1px)}
+.pick input:checked+span{background:var(--accent);color:#fff;border-color:var(--accent)}
+.pick input:checked+span::before{border-color:#fff;box-shadow:inset 0 0 0 4px var(--accent)}
+.pick input:focus-visible+span{outline:3px solid var(--accent-soft);outline-offset:3px}
+.pick:focus-within{outline:none}
+.pick b{font-weight:500;display:block}
+.pick small{display:block;opacity:.72;font-size:var(--fs-label);font-weight:500}
+.fit .start{margin-top:24px;color:var(--soft);max-width:34em}
+.fit .start b{color:var(--ink);font-weight:500}
+.routine{background:var(--slate-ink);color:#fff;border-radius:var(--r);padding:clamp(24px,2.222vw,32px);box-shadow:0 40px 70px -50px rgba(0,0,0,.6);position:sticky;top:calc(var(--nav) + 16px)}
+.routine h3{margin-bottom:8px;color:#fff}
+.routine .why{color:#c8d1df;margin-bottom:16px}
+.day{display:grid;grid-template-columns:1fr 1fr;gap:0 16px;align-items:start}
+.half+.half{border-left:1px solid rgba(255,255,255,.14);padding-left:16px}
+.half h4{display:flex;align-items:center;gap:8px;font:500 12px/1 Inter,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#dbe3ef;margin:2px 0 12px 4px}
+.half h4 svg{width:16px;height:16px;stroke:#dbe3ef;fill:none;stroke-width:1.6;stroke-linecap:round}
+.half ol{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.step{display:grid;grid-template-columns:32px minmax(0,1fr);gap:8px;align-items:center;padding:8px 12px;border-radius:10px;background:rgba(255,255,255,.05);line-height:1.3}
+.step svg{width:28px;height:28px;stroke:#fff;fill:none;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round;opacity:.9}
+.step small{display:block;color:#b9c4d6;font-size:var(--fs-label);font-weight:500;margin-top:2px}
+.step.cu{background:#fff;color:var(--ink);box-shadow:0 14px 26px -16px rgba(0,0,0,.7)}
+.step.cu svg{stroke:var(--accent);opacity:1}
+.step.cu small{color:var(--soft)}
+.step.alt{outline:1px dashed rgba(255,255,255,.5);outline-offset:-1px}
+.routine .note{margin-top:16px;font-size:var(--fs-label);font-weight:500;color:#c8d1df;border-top:1px solid rgba(255,255,255,.14);padding-top:12px}
+.routine .note b{color:#fff;font-weight:500}
+@media(max-width:860px){.fit .wrap{grid-template-columns:minmax(0,1fr)}.routine{position:static}}
+@media(max-width:420px){.day{grid-template-columns:1fr;gap:16px}.half+.half{border-left:0;padding-left:0;border-top:1px solid rgba(255,255,255,.14);padding-top:16px}}
+
+/* what to expect: her line with circles, drawn as the section comes into view */
+.expect{background:var(--white);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.track{position:relative;margin-top:clamp(8px,1.111vw,16px);padding-top:4px}
+.track::before{content:"";position:absolute;left:0;right:0;top:11px;height:1px;background:var(--line)}
+.track .fill{position:absolute;left:0;top:10px;height:3px;width:0;background:var(--accent);border-radius:3px;transition:width 1.8s cubic-bezier(.2,.7,.2,1)}
+.revealed .track .fill{width:100%}
+.weeks{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:32px;position:relative}
+.weeks div{padding-top:40px;position:relative}
+.weeks div::before{content:"";position:absolute;left:0;top:4px;width:15px;height:15px;border-radius:50%;background:#fff;border:2px solid var(--accent);transform:scale(0);transition:transform .45s cubic-bezier(.2,.7,.3,1.5)}
+.weeks div:last-child::before{background:var(--accent)}
+.revealed .weeks div::before{transform:none}
+.revealed .weeks div:nth-child(2)::before{transition-delay:.45s}.revealed .weeks div:nth-child(3)::before{transition-delay:.9s}.revealed .weeks div:nth-child(4)::before{transition-delay:1.35s}
+.weeks b{display:block;font:300 var(--fs-sub)/1.3 Montserrat,Inter,sans-serif;margin-bottom:8px}
+.weeks p{margin:0;color:var(--soft)}
+.honest{margin-top:clamp(32px,4vw,56px);background:var(--paper);border:1px solid var(--line);border-radius:var(--r);padding:24px 32px;display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:16px 48px;align-items:center}
+.honest h3{margin:0 0 12px}
+.honest p{color:var(--soft);margin:0 0 12px}
+.honest .txt p:last-child,.honest>p{margin-bottom:0}
+@media(max-width:860px){.weeks{grid-template-columns:minmax(0,1fr);gap:16px;padding-left:32px}.track::before{left:7px;top:0;bottom:0;width:1px;height:auto;right:auto}.track .fill{left:6px;top:0;width:3px;height:0;transition:height 1.8s cubic-bezier(.2,.7,.2,1)}.revealed .track .fill{width:3px;height:100%}.weeks div{padding-top:0}.weeks div::before{left:-30px;top:4px}.honest{grid-template-columns:minmax(0,1fr)}}
+
+.faq{display:grid;grid-template-columns:1fr 1fr;gap:0 48px;align-items:start}
+.faq details{border-bottom:1px solid var(--line);padding:4px 0}
+.faq summary{cursor:pointer;padding:16px 0;font:300 var(--fs-sub)/1.3 Montserrat,Inter,sans-serif;list-style:none;display:flex;justify-content:space-between;gap:16px;align-items:center}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";font:300 28px/1 Montserrat,sans-serif;color:var(--slate-d);flex:none;transition:transform .2s}
+.faq details[open] summary::after{transform:rotate(45deg)}
+.faq details p{color:var(--soft);margin:0 0 24px;max-width:40em}
+@media(max-width:860px){.faq{grid-template-columns:minmax(0,1fr)}}
+
+@media(prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  .signal .drift,.rays.move::after{animation:none}
+  [data-reveal]{opacity:1;transform:none;transition:none}
+  .film .ch{transition:none}
+  .btn,.card,.card .vial svg,.card .vial img,.pick span{transition:none}
+  .track .fill,.weeks div::before{transition:none}
+  .turn-steps li{transition:none}
+}
+.expect p b{font-weight:500;color:var(--ink)}
+/* the email address broke out of its footer column on 375px phones and made the page scroll sideways (found 2026-12-17) */
+footer.site a{overflow-wrap:anywhere}
