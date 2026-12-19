@@ -68,24 +68,19 @@
   /* the pinned scene: progress 0..1 across the tall section, eased in a frame loop, redrawn only when it changes */
   const film = document.getElementById('film');
   if (film) {
-    const outline = document.getElementById('vOutline');
-    const len = outline.getTotalLength(); outline.style.strokeDasharray = len; outline.style.strokeDashoffset = len;
-    const glass = document.getElementById('vGlass'), cake = document.getElementById('vCake'), cap = document.getElementById('vCap'), label = document.getElementById('vLabel');
+    /* t runs -1..0 while the film scrolls into view (the vial rises in), then 0..1 while it is pinned: a frame moves
+       from the name to the milligrams to the lot, in step with the three chapters. So the first pinned screen is never empty. */
+    const vial = document.getElementById('vialBuild'), mark = document.getElementById('vMark'), tLot = document.getElementById('tLot');
     const chs = film.querySelectorAll('.ch'), bars = [0, 1, 2].map(i => document.getElementById('p' + i));
     const seg = (p, a, b) => Math.max(0, Math.min(1, (p - a) / (b - a)));
-    let target = -1, shown = -2, cur = -1;
-    /* t runs -1..0 while the film scrolls into view (the vial builds: outline, glass, powder, cap), then 0..1 while it is
-       pinned (the label fills in line by line, in step with the three chapters). So the first pinned screen is never empty. */
-    const tName = document.getElementById('tName'), tMg = document.getElementById('tMg'), tLot = document.getElementById('tLot');
+    const spots = [[58.2, 10.6, 62], [70.2, 7.5, 45], [82.9, 3.3, 46]]; /* top, height, width in % of the photo: name, mg, lot */
+    let target = -1, shown = -2, cur = -1, last = -1;
     const draw = t => {
       const a = Math.max(0, Math.min(1, t + 1)), p = Math.max(0, t);
-      outline.style.strokeDashoffset = len * (1 - seg(a, 0, 0.5));
-      glass.style.opacity = seg(a, 0.3, 0.7);
-      cake.style.opacity = seg(a, 0.5, 0.85); cake.style.transform = `translateY(${(1 - seg(a, 0.5, 0.85)) * 8}px)`;
-      cap.style.opacity = seg(a, 0.65, 1); cap.style.transform = `translateY(${(1 - seg(a, 0.65, 1)) * -10}px)`;
-      label.style.opacity = seg(p, 0, 0.1); label.style.transform = `scale(${0.96 + 0.04 * seg(p, 0, 0.1)})`; label.style.transformOrigin = '110px 192px';
-      tName.style.opacity = seg(p, 0.04, 0.16); tMg.style.opacity = seg(p, 0.36, 0.48); tLot.style.opacity = seg(p, 0.7, 0.82);
+      vial.style.opacity = seg(a, 0, 0.6); vial.style.transform = `translateY(${(1 - seg(a, 0, 0.85)) * 32}px)`;
+      tLot.style.opacity = seg(p, 0.7, 0.82); mark.style.opacity = seg(p, 0, 0.08);
       const ch = p < 0.34 ? 0 : p < 0.68 ? 1 : 2;
+      if (ch !== last) { last = ch; const s = spots[ch]; mark.style.top = s[0] + '%'; mark.style.height = s[1] + '%'; mark.style.width = s[2] + '%'; }
       chs.forEach((c, i) => c.classList.toggle('on', i === ch));
       bars.forEach((b, i) => b.parentNode.parentNode.classList.toggle('on', i === ch));
       bars[0].style.width = seg(p, 0, 0.34) * 100 + '%'; bars[1].style.width = seg(p, 0.34, 0.68) * 100 + '%'; bars[2].style.width = seg(p, 0.68, 1) * 100 + '%';
