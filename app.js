@@ -34,12 +34,12 @@
     addEventListener('scroll', tick, { passive: true }); tick();
   }
 
-  /* the range: one card per compound, the vial drawn as its own label (her photos replace the drawing) */
+  /* the range: one card per compound; a photo where one exists (AI-made from her label until her own), else the vial drawn as its label */
   const PRODUCTS = [
     { key: 'reta', name: 'RETA', full: 'Retatrutide', mg: '15 mg', form: 'lyophilised vial', lot: 'VL-2612-01' },
-    { key: 'glow', name: 'GLOW', full: 'Blend · composition on label', mg: '70 mg', form: 'lyophilised vial', lot: 'VL-2612-02' },
-    { key: 'nad', name: 'NAD+', full: 'Nicotinamide adenine dinucleotide', mg: '500 mg', form: 'lyophilised vial', lot: 'VL-2612-04' },
-    { key: 'cjc', name: 'CJC 125 + IPA', full: 'CJC-1295 + ipamorelin', mg: '10 mg', form: 'lyophilised vial', lot: 'VL-2612-03' }
+    { key: 'glow', name: 'GLOW', full: 'TB-500 · BPC-157 · GHK-Cu', mg: '70 mg', form: 'lyophilised vial', lot: 'VL-2612-02', img: 'img/vial-glow.webp' },
+    { key: 'nad', name: 'NAD+', full: 'Nicotinamide adenine dinucleotide', mg: '500 mg', form: 'lyophilised vial', lot: 'VL-2612-04', img: 'img/vial-nad.webp' },
+    { key: 'cjc', name: 'CJC+IPA', full: 'CJC-1295 (no DAC) + ipamorelin', mg: '10 mg', form: 'lyophilised vial', lot: 'VL-2612-03', img: 'img/vial-cjc.webp' }
   ];
   const vial = p => `<svg class="vb" viewBox="0 0 220 340" aria-hidden="true">
     <ellipse class="ground" cx="110" cy="324" rx="62" ry="8"/>
@@ -57,7 +57,7 @@
   const cards = document.getElementById('cards');
   if (cards) {
     cards.innerHTML = PRODUCTS.map(p => `<article class="card">
-      <div class="vial">${vial(p)}</div>
+      <div class="vial${p.img ? ' photo' : ''}">${p.img ? `<img src="${p.img}" alt="VÉLU ${p.name} vial, ${p.mg}" width="800" height="800" loading="lazy">` : vial(p)}</div>
       <h3>${p.name}</h3>
       <p class="spec">${p.full}<br>${p.mg} per vial · ${p.form}</p>
       <div class="ruo"><span>Research use only</span><a class="btn ghost" href="#lot" data-lot="${p.lot}">Lot ${p.lot.slice(-2)}</a></div>
@@ -129,7 +129,7 @@
     };
     const S = (icon, name, sub, cls) => `<li class="step ${cls || ''}">${I[icon]}<span>${name}${sub ? `<small>${sub}</small>` : ''}</span></li>`;
     const CL = S('cleanse', 'Cleanse', 'damp skin, pat dry');
-    const CU = (sub, cls) => S('cu', 'GHK-Cu serum', sub || 'three drops, pressed in', cls || 'cu');
+    const CU = (sub, cls) => S('cu', 'GHK-Cu serum', sub || '2–3 drops, pressed in', cls || 'cu');
     const MO = S('moist', 'Moisturiser', 'over the serum');
     const SP = S('spf', 'SPF', 'always, in the morning');
     const VC = S('vitc', 'Vitamin C', 'your usual, mornings');
@@ -141,7 +141,7 @@
       const has = k => picked.includes(k);
       let title, why, am, pm, note = '';
       if (!picked.length) {
-        title = 'Where it goes'; why = 'Nothing to keep apart. After cleansing, morning and night once your skin is used to it.';
+        title = 'Where it goes'; why = 'Nothing to keep apart. Morning and evening, after cleansing and toning.';
         am = [CL, CU(), MO, SP]; pm = [CL, CU(), MO];
       } else if (has('retinol') || has('acids')) {
         const both = has('retinol') && has('acids');
@@ -161,7 +161,7 @@
           <div class="half"><h4>${I.sun} Morning</h4><ol>${am.join('')}</ol></div>
           <div class="half"><h4>${I.moon} Night</h4><ol>${pm.join('')}</ol></div>
         </div>
-        <p class="note"><b>The first two weeks, whatever you tapped:</b> patch test behind the ear, then every other night, three drops. Nightly from week three if your skin is happy.${note ? ' ' + note : ''}</p>`;
+        <p class="note"><b>Whatever you tapped:</b> patch test first, especially on sensitive skin. Two or three drops onto your palms, pressed onto face and neck. Stop if irritation occurs.${note ? ' ' + note : ''}</p>`;
     };
     fit.addEventListener('change', e => {
       const none = fit.querySelector('input[value=none]');
