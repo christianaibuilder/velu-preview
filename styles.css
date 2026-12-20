@@ -285,7 +285,6 @@ p{margin:0 0 16px}
 .perks span{color:#eef3fa}
 .teaser .pic{display:grid;place-items:center;position:relative}
 .teaser .pic img{height:min(68svh,560px);width:auto;filter:drop-shadow(0 46px 50px rgba(5,25,70,.6))}
-.teaser .pic.model img{aspect-ratio:895/1120;object-fit:cover;border-radius:var(--r);filter:none;box-shadow:0 40px 60px -30px rgba(5,25,70,.55)}
 @media(max-width:860px){.teaser{--gx:50%;--gy:76%;--rx:70%;--ry:30%}.teaser .wrap{grid-template-columns:minmax(0,1fr)}.teaser .pic img{height:min(50svh,420px)}}
 
 /* story: a photo with the quote on it, her sentence as the statement, the four things she is deliberate about */
@@ -466,25 +465,61 @@ footer.site .legal{grid-column:1/-1;border-top:1px solid rgba(255,255,255,.14);p
 @media(max-width:860px){.fit .wrap{grid-template-columns:minmax(0,1fr)}.routine{position:static}}
 @media(max-width:420px){.day{grid-template-columns:1fr;gap:16px}.half+.half{border-left:0;padding-left:0;border-top:1px solid rgba(255,255,255,.14);padding-top:16px}}
 
-/* what to expect: her line with circles, drawn as the section comes into view */
-.expect{background:var(--white);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
-.track{position:relative;margin-top:clamp(8px,1.111vw,16px);padding-top:4px}
-.track::before{content:"";position:absolute;left:0;right:0;top:11px;height:1px;background:var(--line)}
-.track .fill{position:absolute;left:0;top:10px;height:3px;width:0;background:var(--accent);border-radius:3px;transition:width 1.8s cubic-bezier(.2,.7,.2,1)}
-.revealed .track .fill{width:100%}
-.weeks{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:32px;position:relative}
-.weeks div{padding-top:40px;position:relative}
-.weeks div::before{content:"";position:absolute;left:0;top:4px;width:15px;height:15px;border-radius:50%;background:#fff;border:2px solid var(--accent);transform:scale(0);transition:transform .45s cubic-bezier(.2,.7,.3,1.5)}
-.weeks div:last-child::before{background:var(--accent)}
-.revealed .weeks div::before{transform:none}
-.revealed .weeks div:nth-child(2)::before{transition-delay:.45s}.revealed .weeks div:nth-child(3)::before{transition-delay:.9s}.revealed .weeks div:nth-child(4)::before{transition-delay:1.35s}
-.weeks b{display:block;font:300 var(--fs-sub)/1.3 Montserrat,Inter,sans-serif;margin-bottom:8px}
+/* what to expect (12-19 evening, his "boring, needs more life"): a rail that fills while a lit dot runs along it; each
+   stage is a ring that draws its share of the circle as the dot arrives, then its card rises. The last ring breathes. */
+.expect{background:radial-gradient(70% 90% at 50% 0%,#eaf1fb 0%,#fff 62%);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.track{position:relative;margin-top:clamp(16px,2.222vw,32px)}
+.track .rail{position:absolute;left:calc((100% - 96px) / 8);right:calc((100% - 96px) / 8);top:31px;height:3px;border-radius:3px;background:rgba(38,50,74,.1)}
+.track .fill{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:3px;overflow:hidden;background:linear-gradient(90deg,#9cc3f0,#3d6fb8 55%,var(--accent));transition:width 2.4s cubic-bezier(.45,.05,.25,1)}
+.track .fill::after{content:"";position:absolute;top:0;bottom:0;left:-140px;width:140px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.95),transparent)}
+.track .orb{position:absolute;top:50%;left:0;width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%;background:#fff;opacity:0;
+  box-shadow:0 0 0 4px rgba(110,161,220,.35),0 0 22px 6px rgba(110,161,220,.75);transition:left 2.4s cubic-bezier(.45,.05,.25,1),top 2.4s cubic-bezier(.45,.05,.25,1),opacity .4s}
+.track.revealed .fill{width:100%}
+.track.revealed .fill::after{animation:sweep 3.8s ease-in-out 2.8s infinite}
+.track.revealed .orb{left:100%;opacity:1}
+@keyframes sweep{0%{left:-140px}60%,100%{left:100%}}
+.weeks{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:32px;position:relative}
+.weeks li{display:flex;flex-direction:column;align-items:center;gap:24px;text-align:center}
+.ring{position:relative;flex:none;width:64px;height:64px;border-radius:50%;background:#fff;display:grid;place-items:center;box-shadow:0 12px 26px -12px rgba(38,50,74,.55),0 0 0 6px rgba(255,255,255,.9)}
+.ring svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg);overflow:visible}
+.ring circle{fill:none;stroke-width:3.5}
+.ring .r-bg{stroke:rgba(38,50,74,.1)}
+.ring .r-arc{stroke:#3d6fb8;stroke-linecap:round;stroke-dasharray:100;stroke-dashoffset:100;transition:stroke-dashoffset 1.2s cubic-bezier(.2,.7,.2,1)}
+.ring i{font:400 16px/1 Montserrat,Inter,sans-serif;font-style:normal;color:var(--ink);letter-spacing:-.01em}
+.track.revealed .r-arc{stroke-dashoffset:calc(100 - var(--p))}
+.weeks .last .ring{background:var(--accent)}
+.weeks .last .ring i{color:#fff;font-size:22px}
+.weeks .last .r-bg{stroke:rgba(255,255,255,.18)}
+.weeks .last .r-arc{stroke:#9cc3f0}
+.weeks .last .ring::after{content:"";position:absolute;inset:-7px;border-radius:50%;border:2px solid rgba(110,161,220,.6);opacity:0}
+.track.revealed .last .ring::after{animation:breathe 2.6s ease-out 2.6s infinite}
+@keyframes breathe{0%{transform:scale(.92);opacity:.9}100%{transform:scale(1.55);opacity:0}}
+.wk{width:100%;flex:1;background:rgba(255,255,255,.86);border:1px solid rgba(38,50,74,.1);border-radius:var(--r);padding:24px;text-align:left;
+  box-shadow:0 28px 48px -36px rgba(38,50,74,.55),inset 0 1px 0 #fff;opacity:0;transform:translateY(18px);transition:opacity .6s ease,transform .6s cubic-bezier(.2,.7,.2,1),box-shadow .3s}
+.track.revealed .wk{opacity:1;transform:none}
+.track.revealed .wk:hover{transform:translateY(-5px);box-shadow:0 36px 56px -34px rgba(38,50,74,.6),inset 0 1px 0 #fff}
+.weeks li:nth-child(2) .r-arc,.weeks li:nth-child(2) .wk{transition-delay:.8s}
+.weeks li:nth-child(3) .r-arc,.weeks li:nth-child(3) .wk{transition-delay:1.6s}
+.weeks li:nth-child(4) .r-arc,.weeks li:nth-child(4) .wk{transition-delay:2.3s}
+.track.revealed .wk:hover{transition-delay:0s}
+.weeks b{display:block;font:400 var(--fs-sub)/1.3 Montserrat,Inter,sans-serif;margin-bottom:8px;color:var(--ink)}
 .weeks p{margin:0;color:var(--soft)}
+@media(max-width:860px){
+  .track .rail{left:30px;right:auto;top:32px;bottom:32px;width:3px;height:auto}
+  .track .fill{width:auto;right:0;height:0;transition:height 2.4s cubic-bezier(.45,.05,.25,1)}
+  .track.revealed .fill{width:auto;height:100%}
+  .track .fill::after{display:none}
+  .track .orb{left:50%;top:0}
+  .track.revealed .orb{left:50%;top:100%}
+  .weeks{grid-template-columns:minmax(0,1fr);gap:16px}
+  .weeks li{flex-direction:row;align-items:flex-start;gap:16px}
+  .ring{width:60px;height:60px}
+}
 .honest{margin-top:clamp(32px,4vw,56px);background:var(--paper);border:1px solid var(--line);border-radius:var(--r);padding:24px 32px;display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:16px 48px;align-items:center}
 .honest h3{margin:0 0 12px}
 .honest p{color:var(--soft);margin:0 0 12px}
 .honest .txt p:last-child,.honest>p{margin-bottom:0}
-@media(max-width:860px){.weeks{grid-template-columns:minmax(0,1fr);gap:16px;padding-left:32px}.track::before{left:7px;top:0;bottom:0;width:1px;height:auto;right:auto}.track .fill{left:6px;top:0;width:3px;height:0;transition:height 1.8s cubic-bezier(.2,.7,.2,1)}.revealed .track .fill{width:3px;height:100%}.weeks div{padding-top:0}.weeks div::before{left:-30px;top:4px}.honest{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:860px){.honest{grid-template-columns:minmax(0,1fr)}}
 
 .faq{display:grid;grid-template-columns:1fr 1fr;gap:0 48px;align-items:start}
 .faq details{border-bottom:1px solid var(--line);padding:4px 0}
@@ -501,9 +536,98 @@ footer.site .legal{grid-column:1/-1;border-top:1px solid rgba(255,255,255,.14);p
   [data-reveal]{opacity:1;transform:none;transition:none}
   .film .ch,.vph .vmark{transition:none}
   .btn,.card,.card .vial svg,.card .vial img,.pick span{transition:none}
-  .track .fill,.weeks div::before{transition:none}
+  .track .fill,.track .orb,.ring .r-arc,.wk{transition:none}
+  .track.revealed .fill::after,.track.revealed .last .ring::after{animation:none}
+  .v canvas,.v .v-photo,.spin-btn,.ings div,.ings div::after{transition:none}
   .turn-steps li{transition:none}
 }
 .expect p b{font-weight:500;color:var(--ink)}
 /* the email address broke out of its footer column on 375px phones and made the page scroll sideways (found 2026-12-17) */
 footer.site a{overflow-wrap:anywhere}
+
+/* ===== 12-19 evening pass, his notes ===== */
+/* SPIN: the first-screen vial turns a full circle to the next compound. The glass, cap and powder are round, so only
+   the label moves: app.js prints each label onto the blank photo (img/vial-hero-blank.webp) and slides it round. */
+.hero .v{display:block;filter:none;object-fit:initial}
+.v .v-photo,.v canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 40px 36px rgba(8,14,28,.42)) drop-shadow(0 6px 10px rgba(8,14,28,.25));transition:opacity .35s ease,transform .7s cubic-bezier(.2,.7,.2,1)}
+.v canvas{opacity:0;cursor:pointer}
+.v.live canvas{opacity:1}
+.v.live .v-photo{opacity:0}
+.v.spinning canvas{transform:translateY(-14px) scale(1.015)}
+.spin-btn{position:absolute;top:56%;z-index:4;width:52px;height:52px;margin-top:-26px;border-radius:50%;display:grid;place-items:center;cursor:pointer;
+  background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.55);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+  box-shadow:0 14px 30px -14px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.35);transition:transform .2s ease,background .2s ease}
+.spin-btn svg{width:22px;height:22px;fill:none;stroke:#fff;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.spin-btn:hover{background:rgba(255,255,255,.3);transform:scale(1.07)}
+.spin-btn.prev{left:-30px}
+.spin-btn.next{right:-30px}
+.spin-now{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media(max-width:860px){.spin-btn{top:36%;width:44px;height:44px;margin-top:-22px}.spin-btn.prev{left:-20px}.spin-btn.next{right:-14px}}
+
+/* RANGE: bigger cards, each the vial in front of its own box (AI-made from her box photos until real ones) */
+#range .wrap{max-width:1680px}
+.range{gap:24px}
+.card .vial.box{aspect-ratio:1/1;padding:0;background:#ebebea}
+.card .vial.box img{width:100%;height:100%;object-fit:cover;filter:none}
+.card:hover .vial.box img{transform:scale(1.04);filter:none}
+.card h3{font-size:clamp(22px,1.8vw,28px)}
+@media(max-width:1300px){.range{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.range{grid-template-columns:minmax(0,1fr);gap:16px}.card{padding:16px}}
+
+/* WIDER: The routine fitter and Our story use the width of the screen instead of a narrow column */
+.fit{padding-block:clamp(56px,6.667vw,96px)}
+.fit .wrap{max-width:1680px;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-items:center}
+.fit h2{max-width:18em}
+.fit .lead,.fit .start{max-width:46em}
+@media(min-width:1200px){
+  .story{--edge:calc(max(5vw,24px) + max(0px,(100vw - 1760px) / 2))}
+  .story .wrap{max-width:1760px;grid-template-columns:minmax(0,5fr) minmax(0,7fr)}
+  .story .quote{max-width:44em}
+}
+@media(min-width:1500px){.story .delib{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:860px){.fit .wrap{grid-template-columns:minmax(0,1fr)}}
+
+/* GLASS TILES on the bottle screen: frosted panes, white words, a sheen that passes on hover */
+.ings div{position:relative;color:#fff;border:1px solid rgba(255,255,255,.34);
+  background:linear-gradient(145deg,rgba(255,255,255,.24) 0%,rgba(255,255,255,.05) 50%,rgba(255,255,255,.12) 100%),rgba(14,36,86,.4);
+  backdrop-filter:blur(20px) saturate(160%);-webkit-backdrop-filter:blur(20px) saturate(160%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.55),inset 0 -1px 0 rgba(255,255,255,.08),0 26px 50px -30px rgba(0,8,30,.8);
+  transition:transform .35s cubic-bezier(.2,.7,.2,1),border-color .35s ease,opacity .7s ease}
+.ings div::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.2) 45%,transparent 60%);transform:translateX(-120%);transition:transform .9s ease}
+.ings div.revealed:hover,.scene .ings div:hover{transform:translateY(-4px);border-color:rgba(255,255,255,.62)}
+.ings div:hover::after{transform:translateX(120%)}
+.ings h3{color:#fff;font-weight:400;font-size:clamp(20px,1.528vw,24px);text-shadow:0 1px 14px rgba(0,10,40,.35)}
+.ings h3 em{font:600 11px/1 Inter,sans-serif;font-style:normal;letter-spacing:.14em;text-transform:uppercase;color:#10285a;background:rgba(255,255,255,.88);border-radius:999px;padding:5px 9px}
+.ings p{color:rgba(240,246,255,.94)}
+@media(min-width:1600px){.scene .ings img{box-shadow:0 0 0 1px rgba(255,255,255,.35),0 10px 20px -10px rgba(0,0,0,.5)}}
+
+/* SERUM FIRST SCREEN: her model photo across the whole screen (layout from the Peptiva reference he sent), words on the dark side */
+.nav.navy{color:#fff;background:#0a1828}
+.nav.navy.on{background:rgba(10,24,40,.86);border-color:rgba(255,255,255,.12)}
+.nav.navy nav a.on{text-decoration-color:#fff}
+.shero{background:#07131f;color:#fff;min-height:calc(100svh - var(--nav));display:flex;flex-direction:column;isolation:isolate}
+.shero::before{display:none}
+.shero-pic{position:absolute;inset:0;z-index:-1}
+.shero-pic img{width:100%;height:100%;object-fit:cover;object-position:72% 0%}
+.shero-pic::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(6,18,32,.82) 0%,rgba(6,18,32,.55) 34%,rgba(6,18,32,0) 58%),linear-gradient(0deg,rgba(6,18,32,.85) 0%,rgba(6,18,32,0) 32%)}
+.shero .shero-in{display:flex;align-items:center;flex:1;padding-block:clamp(40px,5vw,80px) 32px}
+.shero .shero-in,.shero .sfacts{max-width:1680px;width:100%}
+.shero-copy{max-width:620px}
+.shero h1{color:#fff;font-size:var(--fs-head);line-height:1.06}
+.shero .kick{color:#cfdcf1}
+.shero .lead{color:#e9eff8;font:400 var(--fs-body)/1.6 Inter,sans-serif;max-width:34em}
+.shero .price{color:#fff}
+.shero .price small{color:#c9d4e6}
+.shero .ph{border-color:rgba(255,255,255,.6);color:#fff}
+.shero .link{color:#fff}
+.shero .fine{color:#c3cede}
+.shero .sfacts div{border-top-color:rgba(255,255,255,.26)}
+.shero .sfacts b{color:#fff}
+.shero .sfacts span{color:#d3dcea}
+@media(max-width:860px){
+  .shero{min-height:0}
+  .shero-pic{position:relative;inset:auto;z-index:0;height:min(64svh,520px)}
+  .shero-pic img{object-position:84% 10%}
+  .shero-pic::after{background:linear-gradient(0deg,#07131f 0%,rgba(7,19,31,0) 38%)}
+  .shero .shero-in{padding-block:0 24px;margin-top:-48px;position:relative}
+}

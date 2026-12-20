@@ -34,12 +34,12 @@
     addEventListener('scroll', tick, { passive: true }); tick();
   }
 
-  /* the range: one card per compound; a photo where one exists (AI-made from her label until her own), else the vial drawn as its label */
+  /* the range: one card per compound, each the vial in front of its own box (AI-made from her box photos until real ones) */
   const PRODUCTS = [
-    { key: 'reta', name: 'RETA', full: 'Retatrutide', mg: '15 mg', form: 'lyophilised vial', lot: 'VL-2612-01' },
-    { key: 'glow', name: 'GLOW', full: 'TB-500 · BPC-157 · GHK-Cu', mg: '70 mg', form: 'lyophilised vial', lot: 'VL-2612-02', img: 'img/vial-glow.webp' },
-    { key: 'nad', name: 'NAD+', full: 'Nicotinamide adenine dinucleotide', mg: '500 mg', form: 'lyophilised vial', lot: 'VL-2612-04', img: 'img/vial-nad.webp' },
-    { key: 'cjc', name: 'CJC+IPA', full: 'CJC-1295 (no DAC) + ipamorelin', mg: '10 mg', form: 'lyophilised vial', lot: 'VL-2612-03', img: 'img/vial-cjc.webp' }
+    { key: 'reta', name: 'RETA', full: 'Retatrutide', mg: '15 mg', form: 'lyophilised vial', lot: 'VL-2612-01', img: 'img/range-reta.webp' },
+    { key: 'glow', name: 'GLOW', full: 'TB-500 · BPC-157 · GHK-Cu', mg: '70 mg', form: 'lyophilised vial', lot: 'VL-2612-02', img: 'img/range-glow.webp' },
+    { key: 'nad', name: 'NAD+', full: 'Nicotinamide adenine dinucleotide', mg: '500 mg', form: 'lyophilised vial', lot: 'VL-2612-04', img: 'img/range-nad.webp' },
+    { key: 'cjc', name: 'CJC+IPA', full: 'CJC-1295 (no DAC) + ipamorelin', mg: '10 mg', form: 'lyophilised vial', lot: 'VL-2612-03', img: 'img/range-cjc.webp' }
   ];
   const vial = p => `<svg class="vb" viewBox="0 0 220 340" aria-hidden="true">
     <ellipse class="ground" cx="110" cy="324" rx="62" ry="8"/>
@@ -57,12 +57,99 @@
   const cards = document.getElementById('cards');
   if (cards) {
     cards.innerHTML = PRODUCTS.map(p => `<article class="card">
-      <div class="vial${p.img ? ' photo' : ''}">${p.img ? `<img src="${p.img}" alt="VÉLU ${p.name} vial, ${p.mg}" width="800" height="800" loading="lazy">` : vial(p)}</div>
+      <div class="vial${p.img ? ' box' : ''}">${p.img ? `<img src="${p.img}" alt="VÉLU ${p.name} vial, ${p.mg}, in front of its box" width="800" height="800" loading="lazy">` : vial(p)}</div>
       <h3>${p.name}</h3>
       <p class="spec">${p.full}<br>${p.mg} per vial · ${p.form}</p>
       <div class="ruo"><span>Research use only</span><a class="btn ghost" href="#lot" data-lot="${p.lot}">Lot ${p.lot.slice(-2)}</a></div>
     </article>`).join('');
     cards.addEventListener('click', e => { const a = e.target.closest('[data-lot]'); if (a) { const i = document.getElementById('lotIn'); if (i) i.value = a.dataset.lot; } });
+  }
+
+  /* the spinning vial (12-19 evening, his ask): the arrows, a tap on the vial, a swipe or the arrow keys turn it one full
+     circle; the next compound's label comes round the front. Only the label moves (the glass, cap and powder are round),
+     so the page draws the blank photo and prints the label onto it as a band wrapped round a cylinder. */
+  const spinBox = document.getElementById('spin');
+  if (spinBox && spinBox.querySelector('canvas').getContext) {
+    const cv = spinBox.querySelector('canvas'), cx = cv.getContext('2d'), now = spinBox.querySelector('.spin-now');
+    const IW = 648, IH = 1440, CX = 324, R = 321, T0 = 600, T1 = 1212;   /* the photo, the body's centre and radius, the label band */
+    const TW = Math.round(2 * Math.PI * R), TH = T1 - T0, MID = TW / 2;  /* the label unrolled: one turn wide */
+    let i = PRODUCTS.findIndex(p => p.key === 'nad'), phi = 0, busy = false, base = null;
+    const label = p => {
+      const c = document.createElement('canvas'); c.width = TW; c.height = TH;
+      const g = c.getContext('2d'); g.textAlign = 'center'; g.textBaseline = 'alphabetic';
+      const y = v => v - T0;
+      /* the brand, wide-spaced, drawn letter by letter (canvas letter-spacing is not in every browser) */
+      g.fillStyle = '#5d6270'; g.font = '84px VL300'; g.textAlign = 'left';
+      const ws = [...'VÉLU'].map(ch => g.measureText(ch).width), gap = 24, all = ws.reduce((a, b) => a + b, 0) + gap * 3;
+      let bx = MID - all / 2; [...'VÉLU'].forEach((ch, n) => { g.fillText(ch, bx, y(736)); bx += ws[n] + gap; });
+      g.textAlign = 'center';
+      /* the seam at the back, where the wrap-around label meets itself */
+      g.fillStyle = 'rgba(60,66,80,.22)'; g.fillRect(TW - 3, 0, 3, TH);
+      g.fillStyle = '#7b8090'; g.fillRect(MID - 146, y(787), 292, 6);
+      g.fillStyle = '#5c6272'; let fs = 124; g.font = `${fs}px VL600`;
+      const w = g.measureText(p.name).width; if (w > 470) { fs = Math.floor(fs * 470 / w); g.font = `${fs}px VL600`; }
+      g.fillText(p.name, MID, y(952));
+      g.fillStyle = '#26292f'; g.font = '74px VL400'; g.fillText(p.mg, MID, y(1086));
+      g.fillStyle = '#2f3238'; g.font = '40px VL400'; g.fillText('For research use only', MID, y(1186));
+      return c;
+    };
+    let tex = null, texNext = null, swapped = false;
+    const size = () => { const d = Math.min(devicePixelRatio || 1, 2); cv.width = Math.round(spinBox.clientWidth * d); cv.height = Math.round(spinBox.clientHeight * d); };
+    const draw = () => {
+      if (!base) return;
+      const W = cv.width, H = cv.height, k = Math.min(W / IW, H / IH), ox = (W - IW * k) / 2, oy = (H - IH * k) / 2;
+      cx.clearRect(0, 0, W, H); cx.drawImage(base, ox, oy, IW * k, IH * k);
+      const t = (swapped ? texNext : tex) || tex; if (!t) return;
+      const x0 = Math.ceil(ox + (CX - R) * k), x1 = Math.floor(ox + (CX + R) * k);
+      for (let x = x0; x < x1; x++) {
+        const s = ((x + 0.5 - ox) / k - CX) / R; if (s <= -0.995 || s >= 0.995) continue;
+        const th = Math.asin(s), u = th + phi;
+        let tx = ((u / (2 * Math.PI) + 0.5) % 1 + 1) % 1 * TW;
+        const sw = Math.min(60, (TW / (2 * Math.PI)) / (R * k) / Math.cos(th));
+        if (tx + sw > TW) tx = TW - sw;
+        cx.globalAlpha = Math.min(1, Math.cos(th) * 1.6);
+        cx.drawImage(t, tx, 0, sw, TH, x, oy + T0 * k, 1, TH * k);
+      }
+      cx.globalAlpha = 1;
+    };
+    const say = () => { const p = PRODUCTS[i]; now.innerHTML = `<b>${p.name}</b> <span>${p.mg}</span>`; };
+    const ease = t => t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+    const go = (dir, to) => {
+      if (busy || !base) return;
+      const n = to != null ? to : (i + dir + PRODUCTS.length) % PRODUCTS.length; if (n === i) return;
+      texNext = label(PRODUCTS[n]); swapped = false;
+      if (reduce) { i = n; tex = texNext; swapped = false; say(); draw(); return; }
+      busy = true; spinBox.classList.add('spinning');
+      const start = performance.now(), dur = 1500;
+      const step = t => {
+        const q = Math.min(1, (t - start) / dur); phi = dir * 2 * Math.PI * ease(q);
+        if (!swapped && Math.abs(phi) >= Math.PI) { swapped = true; i = n; say(); }
+        draw();
+        if (q < 1) requestAnimationFrame(step);
+        else { phi = 0; tex = texNext; swapped = false; busy = false; spinBox.classList.remove('spinning'); draw(); }
+      };
+      requestAnimationFrame(step);
+    };
+    spinBox.querySelector('.prev').addEventListener('click', () => go(-1));
+    spinBox.querySelector('.next').addEventListener('click', () => go(1));
+    cv.addEventListener('click', () => go(1));
+    let sx = null;
+    cv.addEventListener('touchstart', e => { sx = e.touches[0].clientX; }, { passive: true });
+    cv.addEventListener('touchend', e => { if (sx == null) return; const d = e.changedTouches[0].clientX - sx; sx = null; if (Math.abs(d) > 30) go(d < 0 ? 1 : -1); });
+    spinBox.addEventListener('keydown', e => { if (e.key === 'ArrowRight') go(1); if (e.key === 'ArrowLeft') go(-1); });
+    const img = new Image();
+    img.onload = () => {
+      base = img;
+      const ready = () => { size(); tex = label(PRODUCTS[i]); draw(); spinBox.classList.add('live'); say(); };
+      /* fixed-weight files for the label: Google serves Montserrat as one variable font, and Safari draws a variable
+         font on a canvas at its thinnest weight, so the label would print hairline-thin on an iPhone */
+      if (window.FontFace && document.fonts) {
+        Promise.all([300, 400, 600].map(w => new FontFace('VL' + w, `url(fonts/montserrat-${w}.woff2)`).load().then(f => (document.fonts.add(f), f))))
+          .then(ready, () => { spinBox.querySelector('.spin-btn.prev').hidden = spinBox.querySelector('.spin-btn.next').hidden = true; });
+      } else ready();
+    };
+    img.src = 'img/vial-hero-blank.webp';
+    addEventListener('resize', () => { if (base) { size(); draw(); } });
   }
 
   /* the pinned scene: progress 0..1 across the tall section, eased in a frame loop, redrawn only when it changes */

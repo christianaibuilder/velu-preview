@@ -8,7 +8,7 @@
 <meta name="claude:search" content="Preview of a rebuilt website for a small peptide brand: a slate-blue first screen with a drifting dotted path and a row of glass facts, a range of four research vials pictured with their labels that lift on hover, a scene where a vial assembles as the page scrolls, a grid of glass tiles about labelling with a lot lookup and a sample certificate in one panel, the copper peptide face serum on a light-ray blue with benefits as icon rows, the founders' story with photos, and a contact form. Premium, calm, cream and blue.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=1219b">
+<link rel="stylesheet" href="styles.css?v=1219d">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -19,7 +19,7 @@
   <linearGradient id="vShineG" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".3" stop-color="#fff" stop-opacity=".75"/><stop offset=".75" stop-color="#fff" stop-opacity=".5"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
   <radialGradient id="vGroundG" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#26324a" stop-opacity=".3"/><stop offset="1" stop-color="#26324a" stop-opacity="0"/></radialGradient>
 </defs></svg>
-<div class="preview">Preview build, 19 Dec 2026. <b>Placeholders she swaps:</b> the vial photos (AI-made from her label; RETA still drawn; the lot line on the scroll-scene vial is ours, her labels have none), the serum photo (AI-made model), the sample certificate and the third-party testing and purity lines (her lab reports), the two stock photos in Our story (hers), serum price and GHK-Cu %. This bar comes off at launch.</div>
+<div class="preview">Preview build, 19 Dec 2026. <b>Placeholders she swaps:</b> the vial and box photos (AI-made from her labels and her box photos; the first-screen vial prints each label in our type as it turns; the lot line on the scroll-scene vial is ours until her vial labels carry one), the sample certificate and the third-party testing and purity lines (her lab reports), the two stock photos in Our story (hers), serum price and GHK-Cu %. This bar comes off at launch.</div>
 
 <header class="nav blue" id="nav">
   <div class="wrap">
@@ -41,7 +41,13 @@
       <p class="lead">Research peptides with the compound, the milligrams and the lot on every vial, so you know exactly what you have. No proprietary blends. Type the lot from your own vial to see its certificate in seconds. Supplied for laboratory research only.</p>
       <div class="acts"><a class="btn" href="#range">Browse the range</a><a class="link" style="color:#fff" href="#standard">How we label</a></div>
     </div>
-    <img class="v" src="img/vial-nad-hero.webp" alt="" aria-hidden="true" width="648" height="1440">
+    <div class="v" id="spin" role="group" aria-roledescription="carousel" aria-label="The four vials, one at a time">
+      <img class="v-photo" src="img/vial-nad-hero.webp" alt="VÉLU NAD+ vial, 500 mg" width="648" height="1440">
+      <canvas aria-hidden="true"></canvas>
+      <button class="spin-btn prev" type="button" aria-label="Turn to the previous vial"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <button class="spin-btn next" type="button" aria-label="Turn to the next vial"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+      <p class="spin-now" aria-live="polite"><b>NAD+</b><span>500 mg</span></p>
+    </div>
     <div class="pane"><b>On every vial</b>Compound · milligrams · lot number · "research use only"</div>
   </div>
   <div class="wrap hfacts" aria-label="At a glance">
@@ -54,7 +60,7 @@
 
 <section class="band" id="range">
   <div class="wrap">
-    <div class="head" data-reveal><h2>The range.</h2><p>Four compounds. Each card is the vial's own label: what it is, how much, and that it is for research.</p></div>
+    <div class="head" data-reveal><h2>The range.</h2><p>Four compounds. Each card shows the vial and its box: what it is, how much, and that it is for research.</p></div>
     <div class="range" id="cards" data-reveal="3"></div>
   </div>
 </section>
@@ -129,7 +135,7 @@
       </ul>
       <a class="btn light" href="serum.html">See the serum</a>
     </div>
-    <div class="pic model" data-reveal="2"><img src="img/serum-model.webp" alt="A woman holding the VÉLU GHK-Cu Facial Serum to her cheek" width="895" height="1120" loading="lazy"></div>
+    <div class="pic" data-reveal="2"><img src="img/bottle.png" alt="VÉLU GHK-Cu Facial Serum, 30 ml blue glass dropper bottle" width="642" height="1376" loading="lazy"></div>
   </div>
 </section>
 
@@ -183,6 +189,6 @@
 
 <div class="sticky-cta" id="stickyCta"><a class="btn" href="#range">Browse the range</a></div>
 
-<script src="app.js?v=1219b"></script>
+<script src="app.js?v=1219d"></script>
 </body>
 </html>
