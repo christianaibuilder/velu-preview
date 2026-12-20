@@ -764,3 +764,9 @@ html.bag-lock{overflow:hidden}
 /* each expect card's heading underlined in its ring's blue */
 .weeks .wk b{display:inline-block;padding-bottom:6px;border-bottom:3px solid var(--c);margin-bottom:12px}
 .weeks li:nth-child(4) .wk b{border-bottom-color:#9cc3f0}
+/* 12-19 late, his note: no blue box round the field when you click in; the field itself shows focus, in the brand navy */
+.form label:focus-within,#lotForm label:focus-within{outline:none}
+.form input,.form textarea,#lotIn{transition:border-color .2s ease,box-shadow .2s ease}
+.form input:focus,.form textarea:focus,#lotIn:focus,.form input:focus-visible,.form textarea:focus-visible,#lotIn:focus-visible{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(38,50,74,.12)}
+.bag-ruo:focus-within{outline:none}
+.bag-ruo input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
