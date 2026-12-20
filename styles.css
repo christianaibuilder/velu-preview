@@ -758,3 +758,9 @@ html.bag-lock{overflow:hidden}
 .bag.open{visibility:visible;transition:transform .35s cubic-bezier(.2,.7,.2,1),visibility 0s}
 @media(max-width:860px){.spin-btn.next{right:-24px}}
 .weeks .last .ring i{font-size:30px}
+/* 12-19 late, his notes: the 2nd and 4th facts sit lower on desktop (AM · PM matches x.x%) */
+.shero .sfacts{align-items:start}
+@media(min-width:761px){.shero .sfacts>div:nth-child(even){margin-top:14px}}
+/* each expect card's heading underlined in its ring's blue */
+.weeks .wk b{display:inline-block;padding-bottom:6px;border-bottom:3px solid var(--c);margin-bottom:12px}
+.weeks li:nth-child(4) .wk b{border-bottom-color:#9cc3f0}
