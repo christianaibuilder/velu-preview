@@ -631,3 +631,130 @@ footer.site a{overflow-wrap:anywhere}
   .shero-pic::after{background:linear-gradient(0deg,#07131f 0%,rgba(7,19,31,0) 38%)}
   .shero .shero-in{padding-block:0 24px;margin-top:-48px;position:relative}
 }
+
+/* ===== 12-19 round 3 ===== */
+/* arrows: no circles, just the chevrons, a touch thicker, a soft shadow so they read on the slate */
+.spin-btn{width:56px;height:72px;margin-top:-36px;border-radius:12px;background:none;border:0;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;padding:0}
+.spin-btn svg{width:32px;height:32px;stroke-width:2.2;filter:drop-shadow(0 2px 6px rgba(8,14,28,.45))}
+.spin-btn:hover{background:none;transform:none}
+.spin-btn.prev:hover svg{transform:translateX(-3px)}
+.spin-btn.next:hover svg{transform:translateX(3px)}
+.spin-btn svg{transition:transform .2s ease}
+.spin-btn:focus-visible{outline:2px solid #fff;outline-offset:2px}
+@media(max-width:860px){.spin-btn{width:44px;height:60px;margin-top:-30px}.spin-btn svg{width:28px;height:28px}}
+
+/* range: three plain notes in place of the sentence */
+.range-notes{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+.range-notes li{display:inline-flex;align-items:center;gap:8px;min-height:36px;padding:0 16px;border:1px solid var(--line);border-radius:999px;background:#fff;font-size:14px;font-weight:500;color:var(--ink)}
+.range-notes li::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--slate)}
+.range-notes a{color:var(--accent);text-decoration:underline;text-underline-offset:4px}
+
+/* price + add to bag on each card (layout after EON's cards: price left, button right) */
+.card .buyrow{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:auto}
+.card .price{font:400 24px/1 Montserrat,Inter,sans-serif;color:var(--ink);letter-spacing:-.01em}
+.card .price .ph{padding:2px 8px}
+.card .btn.add{min-height:44px;padding:0 20px;font-size:15px}
+.card .ruo{margin-top:0}
+.btn.added{background:#2f7a52;border-color:#2f7a52;color:#fff}
+@media(max-width:520px){.card .buyrow{flex-direction:column;align-items:stretch}.card .btn.add{width:100%}}
+
+/* the bag button in the header */
+.bag-btn{position:relative;display:inline-grid;place-items:center;width:44px;height:44px;border-radius:50%;border:0;background:none;color:inherit;cursor:pointer;flex:none}
+.bag-btn svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linejoin:round;stroke-linecap:round}
+.bag-btn:hover{background:rgba(255,255,255,.14)}
+.bag-btn .bag-n{position:absolute;top:2px;right:0;min-width:18px;height:18px;padding:0 4px;border-radius:9px;background:#fff;color:var(--accent);font:600 11px/18px Inter,sans-serif;text-align:center;transform:scale(0);transition:transform .25s cubic-bezier(.3,1.6,.5,1)}
+.bag-btn.has .bag-n{transform:scale(1)}
+.nav.on:not(.blue):not(.navy) .bag-btn .bag-n{background:var(--accent);color:#fff}
+
+/* the bag drawer */
+html.bag-lock{overflow:hidden}
+.bag-scrim{position:fixed;inset:0;z-index:40;background:rgba(15,22,36,.45);opacity:0;transition:opacity .3s ease}
+.bag-scrim.open{opacity:1}
+.bag{position:fixed;top:0;right:0;bottom:0;z-index:41;width:min(420px,100vw);background:#fff;color:var(--ink);display:flex;flex-direction:column;box-shadow:-30px 0 60px -30px rgba(15,22,36,.5);transform:translateX(102%);transition:transform .35s cubic-bezier(.2,.7,.2,1)}
+.bag.open{transform:none}
+.bag-head{display:flex;align-items:center;justify-content:space-between;padding:20px 24px;border-bottom:1px solid var(--line)}
+.bag-head h2{font:400 22px/1.2 Montserrat,Inter,sans-serif;margin:0}
+.bag-head h2 span{color:var(--soft);font-size:16px}
+.bag-x{width:44px;height:44px;border:0;border-radius:50%;background:none;cursor:pointer;display:grid;place-items:center;color:var(--ink)}
+.bag-x:hover{background:var(--paper)}
+.bag-x svg{width:20px;height:20px;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;fill:none}
+.bag-items{list-style:none;margin:0;padding:8px 24px;overflow-y:auto;flex:1}
+.bag-items li{display:grid;grid-template-columns:72px minmax(0,1fr) auto;gap:16px;align-items:start;padding:16px 0;border-bottom:1px solid var(--line)}
+.bi-pic{width:72px;height:72px;border-radius:12px;background:#ebebea;overflow:hidden;display:grid;place-items:center}
+.bi-pic img{width:100%;height:100%;object-fit:cover}
+.bi-pic.tall{background:linear-gradient(180deg,#1d3a58,#0f2238)}
+.bi-pic.tall img{width:auto;height:88%;object-fit:contain}
+.bi-txt b{display:block;font-weight:600;font-size:15px}
+.bi-txt span{display:block;color:var(--soft);font-size:13px;margin-top:2px}
+.qty{display:inline-flex;align-items:center;margin-top:10px;border:1px solid var(--line);border-radius:999px}
+.qty button{width:36px;height:36px;border:0;background:none;cursor:pointer;font-size:18px;color:var(--ink);border-radius:50%}
+.qty button:hover{background:var(--paper)}
+.qty output{min-width:24px;text-align:center;font-weight:600;font-size:14px}
+.bi-end{display:flex;flex-direction:column;align-items:flex-end;gap:10px}
+.bi-end b{font-weight:600}
+.bi-rm{border:0;background:none;padding:4px 0;color:var(--soft);font-size:13px;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.bi-rm:hover{color:var(--ink)}
+.bag-empty{display:none;flex:1;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px;text-align:center}
+.bag-empty p{margin:0;color:var(--soft);font-size:var(--fs-sub);font-family:Montserrat,Inter,sans-serif;font-weight:300}
+.bag.empty .bag-empty{display:flex}
+.bag.empty .bag-items,.bag.empty .bag-foot{display:none}
+.bag-foot{padding:20px 24px calc(20px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:var(--paper)}
+.bag-sub{display:flex;justify-content:space-between;align-items:baseline;font-size:16px}
+.bag-sub b{font:500 22px/1 Montserrat,Inter,sans-serif}
+.bag-note{margin:6px 0 16px;color:var(--soft);font-size:13px}
+.bag-ruo{display:flex;gap:10px;align-items:flex-start;font-size:13px;line-height:1.45;color:var(--ink);margin-bottom:16px;cursor:pointer;border-radius:10px;padding:10px 12px;background:#fff;border:1px solid var(--line)}
+.bag-ruo[hidden]{display:none}
+.bag-ruo input{width:18px;height:18px;margin:1px 0 0;flex:none;accent-color:var(--accent)}
+.bag-ruo.nudge{animation:nudge .4s ease;border-color:#b4533a}
+@keyframes nudge{0%,100%{transform:none}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.bag-go{width:100%}
+.bag-msg{margin:10px 0 0;min-height:1.2em;font-size:13px;color:var(--soft);text-align:center}
+@media(prefers-reduced-motion:reduce){.bag,.bag-scrim,.bag-btn .bag-n{transition:none}.bag-ruo.nudge{animation:none}}
+
+/* WHAT TO EXPECT, round 3: bigger rings with the weeks inside, each card tinted deeper as the weeks go on */
+.weeks{--c1:#9cc3f0;--c2:#6ea1dc;--c3:#3d6fb8;--c4:#26324a}
+.weeks li:nth-child(1){--c:var(--c1)}.weeks li:nth-child(2){--c:var(--c2)}.weeks li:nth-child(3){--c:var(--c3)}.weeks li:nth-child(4){--c:var(--c4)}
+.track .rail{top:43px}
+.ring{width:88px;height:88px}
+.ring .r-arc{stroke:var(--c)}
+.ring i{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:22px;font-weight:500}
+.ring i small{font:600 9px/1 Inter,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--soft)}
+.weeks .last .ring i{font-size:26px}
+.weeks .last .ring i small{color:#c9d6f5}
+.wk{position:relative;overflow:hidden;padding:28px 24px 24px;background:linear-gradient(180deg,color-mix(in srgb,var(--c) 14%,#fff) 0%,#fff 58%)}
+.wk::before{content:"";position:absolute;left:0;right:0;top:0;height:5px;background:var(--c)}
+.weeks b{font-weight:500;font-size:clamp(20px,1.7vw,24px);color:var(--accent)}
+.weeks li:nth-child(4) .wk{background:linear-gradient(160deg,#2d3d5c 0%,#1b2740 100%);border-color:transparent;box-shadow:0 30px 50px -30px rgba(27,39,64,.8)}
+.weeks li:nth-child(4) .wk b{color:#fff}
+.weeks li:nth-child(4) .wk p{color:#d5deeb}
+.weeks li:nth-child(4) .wk::before{background:linear-gradient(90deg,#9cc3f0,#6ea1dc)}
+@media(max-width:860px){.track .rail{left:39px;top:44px;bottom:44px}.ring{width:80px;height:80px}}
+
+/* the copper uglies: a split card, copper on the left, the plain facts and three steps on the right */
+.honest{padding:0;gap:0;overflow:hidden;align-items:stretch;border:0;background:#fff;box-shadow:0 30px 60px -40px rgba(38,50,74,.55),0 0 0 1px var(--line)}
+.honest .h-side{padding:32px;background:radial-gradient(120% 120% at 0% 0%,#d59a6f 0%,#b0683f 45%,#7a3f22 100%);color:#fff;display:flex;flex-direction:column;justify-content:center}
+.honest .h-side h3{color:#fff;font-size:clamp(24px,2.1vw,30px);line-height:1.2;margin-bottom:16px}
+.honest .h-side h3 em{font-style:normal;font-weight:500}
+.honest .h-side p{color:#fbe9dc;margin:0}
+.honest .h-side b{color:#fff}
+.honest .txt{padding:32px}
+.honest .txt p{color:var(--soft)}
+.h-steps{list-style:none;margin:20px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+.h-steps li{display:inline-flex;align-items:center;gap:8px;min-height:36px;padding:0 14px 0 10px;border-radius:999px;background:#f8efe8;color:#7a3f22;font-size:14px;font-weight:500}
+.h-steps li::before{content:"";width:16px;height:16px;border-radius:50%;background:#b0683f url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4.5 8.2l2.2 2.2 4.8-4.8' fill='none' stroke='%23fff' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/16px no-repeat}
+.honest .txt .h-steps{margin-bottom:0}
+@media(max-width:860px){.honest .h-side,.honest .txt{padding:24px}}
+/* arrows sit clear of the bottle (his note, 12-19) */
+.spin-btn.prev{left:-72px}
+.spin-btn.next{right:-72px}
+@media(max-width:860px){.spin-btn.prev{left:-34px}.spin-btn.next{right:-30px}}
+.nav .btn{white-space:nowrap}
+@media(max-width:520px){.nav .btn.onblue{display:none}.nav .bag-btn{margin-left:auto}}
+/* ui_smells: no coloured strip on the cards, fewer text sizes */
+.wk::before,.weeks li:nth-child(4) .wk::before{content:none}
+.ring i small{font-size:12px;letter-spacing:.06em;font-weight:500}
+.bag-btn .bag-n{font-size:12px}
+.bag{visibility:hidden;transition:transform .35s cubic-bezier(.2,.7,.2,1),visibility 0s linear .35s}
+.bag.open{visibility:visible;transition:transform .35s cubic-bezier(.2,.7,.2,1),visibility 0s}
+@media(max-width:860px){.spin-btn.next{right:-24px}}
+.weeks .last .ring i{font-size:30px}

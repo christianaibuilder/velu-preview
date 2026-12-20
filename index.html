@@ -3,12 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="img/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>VÉLU · Peptide science, youth lifestyle</title>
 <meta name="claude:search" content="Preview of a rebuilt website for a small peptide brand: a slate-blue first screen with a drifting dotted path and a row of glass facts, a range of four research vials pictured with their labels that lift on hover, a scene where a vial assembles as the page scrolls, a grid of glass tiles about labelling with a lot lookup and a sample certificate in one panel, the copper peptide face serum on a light-ray blue with benefits as icon rows, the founders' story with photos, and a contact form. Premium, calm, cream and blue.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=1219d">
+<link rel="stylesheet" href="styles.css?v=1219f">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -19,7 +22,6 @@
   <linearGradient id="vShineG" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".3" stop-color="#fff" stop-opacity=".75"/><stop offset=".75" stop-color="#fff" stop-opacity=".5"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
   <radialGradient id="vGroundG" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#26324a" stop-opacity=".3"/><stop offset="1" stop-color="#26324a" stop-opacity="0"/></radialGradient>
 </defs></svg>
-<div class="preview">Preview build, 19 Dec 2026. <b>Placeholders she swaps:</b> the vial and box photos (AI-made from her labels and her box photos; the first-screen vial prints each label in our type as it turns; the lot line on the scroll-scene vial is ours until her vial labels carry one), the sample certificate and the third-party testing and purity lines (her lab reports), the two stock photos in Our story (hers), serum price and GHK-Cu %. This bar comes off at launch.</div>
 
 <header class="nav blue" id="nav">
   <div class="wrap">
@@ -27,6 +29,7 @@
     <nav aria-label="Site">
       <a href="#range">Peptides</a><a href="serum.html">Serum</a><a href="#standard">The standard</a><a href="#about">About</a><a href="#contact">Contact</a>
     </nav>
+    <button class="bag-btn" type="button" data-bag-open aria-label="Open your bag"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1 12H6L5 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg><b class="bag-n">0</b></button>
     <a class="btn onblue" href="#range">Browse the range</a>
   </div>
 </header>
@@ -48,7 +51,6 @@
       <button class="spin-btn next" type="button" aria-label="Turn to the next vial"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
       <p class="spin-now" aria-live="polite"><b>NAD+</b><span>500 mg</span></p>
     </div>
-    <div class="pane"><b>On every vial</b>Compound · milligrams · lot number · "research use only"</div>
   </div>
   <div class="wrap hfacts" aria-label="At a glance">
     <div><svg viewBox="0 0 24 24"><path d="M9 3h6M10 3v5l-5 9a3 3 0 0 0 3 4h8a3 3 0 0 0 3-4l-5-9V3"/></svg><span>Lyophilised vials<small>Powder, sealed</small></span></div>
@@ -60,7 +62,7 @@
 
 <section class="band" id="range">
   <div class="wrap">
-    <div class="head" data-reveal><h2>The range.</h2><p>Four compounds. Each card shows the vial and its box: what it is, how much, and that it is for research.</p></div>
+    <div class="head" data-reveal><h2>The range.</h2><ul class="range-notes"><li>Lot number on every vial</li><li><a href="#lot">Look up a certificate</a></li><li>For laboratory research use only</li></ul></div>
     <div class="range" id="cards" data-reveal="3"></div>
   </div>
 </section>
@@ -189,6 +191,6 @@
 
 <div class="sticky-cta" id="stickyCta"><a class="btn" href="#range">Browse the range</a></div>
 
-<script src="app.js?v=1219d"></script>
+<script src="app.js?v=1219f"></script>
 </body>
 </html>

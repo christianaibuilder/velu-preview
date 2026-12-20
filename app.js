@@ -36,10 +36,10 @@
 
   /* the range: one card per compound, each the vial in front of its own box (AI-made from her box photos until real ones) */
   const PRODUCTS = [
-    { key: 'reta', name: 'RETA', full: 'Retatrutide', mg: '15 mg', form: 'lyophilised vial', lot: 'VL-2612-01', img: 'img/range-reta.webp' },
-    { key: 'glow', name: 'GLOW', full: 'TB-500 · BPC-157 · GHK-Cu', mg: '70 mg', form: 'lyophilised vial', lot: 'VL-2612-02', img: 'img/range-glow.webp' },
-    { key: 'nad', name: 'NAD+', full: 'Nicotinamide adenine dinucleotide', mg: '500 mg', form: 'lyophilised vial', lot: 'VL-2612-04', img: 'img/range-nad.webp' },
-    { key: 'cjc', name: 'CJC+IPA', full: 'CJC-1295 (no DAC) + ipamorelin', mg: '10 mg', form: 'lyophilised vial', lot: 'VL-2612-03', img: 'img/range-cjc.webp' }
+    { key: 'reta', name: 'RETA', full: 'Retatrutide', mg: '15 mg', form: 'lyophilised vial', lot: 'VL-2612-01', price: 120, img: 'img/range-reta.webp' },
+    { key: 'glow', name: 'GLOW', full: 'TB-500 · BPC-157 · GHK-Cu', mg: '70 mg', form: 'lyophilised vial', lot: 'VL-2612-02', price: 95, img: 'img/range-glow.webp' },
+    { key: 'nad', name: 'NAD+', full: 'Nicotinamide adenine dinucleotide', mg: '500 mg', form: 'lyophilised vial', lot: 'VL-2612-04', price: 85, img: 'img/range-nad.webp' },
+    { key: 'cjc', name: 'CJC+IPA', full: 'CJC-1295 (no DAC) + ipamorelin', mg: '10 mg', form: 'lyophilised vial', lot: 'VL-2612-03', price: 75, img: 'img/range-cjc.webp' }
   ];
   const vial = p => `<svg class="vb" viewBox="0 0 220 340" aria-hidden="true">
     <ellipse class="ground" cx="110" cy="324" rx="62" ry="8"/>
@@ -60,6 +60,7 @@
       <div class="vial${p.img ? ' box' : ''}">${p.img ? `<img src="${p.img}" alt="VÉLU ${p.name} vial, ${p.mg}, in front of its box" width="800" height="800" loading="lazy">` : vial(p)}</div>
       <h3>${p.name}</h3>
       <p class="spec">${p.full}<br>${p.mg} per vial · ${p.form}</p>
+      <div class="buyrow"><span class="price"><span class="ph" title="Price to confirm">$${p.price}</span></span><button class="btn add" type="button" data-add="${p.key}">Add to bag</button></div>
       <div class="ruo"><span>Research use only</span><a class="btn ghost" href="#lot" data-lot="${p.lot}">Lot ${p.lot.slice(-2)}</a></div>
     </article>`).join('');
     cards.addEventListener('click', e => { const a = e.target.closest('[data-lot]'); if (a) { const i = document.getElementById('lotIn'); if (i) i.value = a.dataset.lot; } });
@@ -255,9 +256,104 @@
     render();
   }
 
-  /* bag: a count, nothing more, until the store exists */
-  const bag = document.getElementById('bagBtn');
-  if (bag) bag.addEventListener('click', () => { const n = bag.querySelector('b'); n.textContent = (+n.textContent || 0) + 1; bag.classList.add('added'); setTimeout(() => bag.classList.remove('added'), 500); });
+  /* THE BAG (12-19, his ask: add to bag and the bag itself, clean and working; card layout after EON's).
+     One bag for both pages, kept in this browser. Prices are placeholders until Tonya sets them (marked on the cards).
+     Checkout is not wired: the payment provider is her decision, and most card processors refuse research peptides. */
+  const ITEMS = Object.fromEntries(PRODUCTS.map(p => [p.key, { name: p.name, sub: `${p.mg} vial`, price: p.price, img: p.img, vial: true }]));
+  ITEMS.serum = { name: 'GHK-Cu Facial Serum', sub: '30 ml', price: 38, img: 'img/bottle.png', vial: false };
+  const BAG_KEY = 'velu-bag';
+  let bagItems = {};
+  try { bagItems = JSON.parse(localStorage.getItem(BAG_KEY) || '{}') || {}; } catch (e) { bagItems = {}; }
+  Object.keys(bagItems).forEach(k => { if (!ITEMS[k] || !(bagItems[k] > 0)) delete bagItems[k]; });
+  const money = n => '$' + n.toFixed(2).replace(/\.00$/, '');
+  document.body.insertAdjacentHTML('beforeend', `
+  <div class="bag-scrim" hidden></div>
+  <aside class="bag" id="bag" role="dialog" aria-modal="true" aria-labelledby="bagTitle" aria-hidden="true" inert>
+    <header class="bag-head"><h2 id="bagTitle">Your bag <span class="bag-count"></span></h2>
+      <button class="bag-x" type="button" aria-label="Close the bag"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>
+    <ul class="bag-items"></ul>
+    <div class="bag-empty"><p>Your bag is empty.</p><a class="btn" href="index.html#range">Browse the range</a><a class="link" href="serum.html">See the serum</a></div>
+    <footer class="bag-foot">
+      <div class="bag-sub"><span>Subtotal</span><b></b></div>
+      <p class="bag-note">Shipping and tax are worked out at checkout.</p>
+      <label class="bag-ruo"><input type="checkbox"><span>The vials in my bag are for laboratory research use only, not for human or animal use.</span></label>
+      <button class="btn bag-go" type="button">Checkout</button>
+      <p class="bag-msg" aria-live="polite"></p>
+    </footer>
+  </aside>`);
+  const bagEl = document.getElementById('bag'), scrim = document.querySelector('.bag-scrim');
+  const list = bagEl.querySelector('.bag-items'), ruo = bagEl.querySelector('.bag-ruo'), ruoBox = ruo.querySelector('input'), msg = bagEl.querySelector('.bag-msg');
+  let lastFocus = null;
+  const save = () => { try { localStorage.setItem(BAG_KEY, JSON.stringify(bagItems)); } catch (e) {} };
+  const renderBag = () => {
+    const keys = Object.keys(bagItems), count = keys.reduce((n, k) => n + bagItems[k], 0);
+    const total = keys.reduce((n, k) => n + bagItems[k] * ITEMS[k].price, 0);
+    document.querySelectorAll('.bag-n').forEach(b => {
+      const btn = b.closest('.bag-btn'); b.textContent = count; btn.classList.toggle('has', count > 0);
+      btn.setAttribute('aria-label', `Open your bag, ${count} item${count === 1 ? '' : 's'}`);
+    });
+    bagEl.querySelector('.bag-count').textContent = count ? `(${count})` : '';
+    bagEl.classList.toggle('empty', !count);
+    list.innerHTML = keys.map(k => { const it = ITEMS[k]; return `<li data-key="${k}">
+      <span class="bi-pic${it.vial ? '' : ' tall'}"><img src="${it.img}" alt="" width="72" height="72"></span>
+      <div class="bi-txt"><b>${it.name}</b><span>${it.sub}${it.vial ? ' · research use only' : ''}</span>
+        <div class="qty"><button type="button" data-q="-1" aria-label="One fewer ${it.name}">−</button><output>${bagItems[k]}</output><button type="button" data-q="1" aria-label="One more ${it.name}">+</button></div></div>
+      <div class="bi-end"><b>${money(it.price * bagItems[k])}</b><button type="button" class="bi-rm" data-rm>Remove</button></div></li>`; }).join('');
+    bagEl.querySelector('.bag-sub b').textContent = money(total);
+    const vials = keys.some(k => ITEMS[k].vial);
+    ruo.hidden = !vials; if (!vials) ruoBox.checked = false;
+    msg.textContent = '';
+  };
+  const openBag = () => {
+    if (bagEl.classList.contains('open')) return;
+    lastFocus = document.activeElement; scrim.hidden = false; bagEl.removeAttribute('inert'); bagEl.setAttribute('aria-hidden', 'false');
+    requestAnimationFrame(() => { bagEl.classList.add('open'); scrim.classList.add('open'); });
+    document.documentElement.classList.add('bag-lock'); bagEl.querySelector('.bag-x').focus({ preventScroll: true });
+  };
+  const closeBag = () => {
+    bagEl.classList.remove('open'); scrim.classList.remove('open'); bagEl.setAttribute('aria-hidden', 'true'); bagEl.setAttribute('inert', '');
+    document.documentElement.classList.remove('bag-lock'); setTimeout(() => { scrim.hidden = true; }, 300);
+    if (lastFocus && lastFocus.focus) lastFocus.focus({ preventScroll: true });
+  };
+  document.addEventListener('click', e => {
+    const add = e.target.closest('[data-add]');
+    if (add && ITEMS[add.dataset.add]) {
+      e.preventDefault(); bagItems[add.dataset.add] = (bagItems[add.dataset.add] || 0) + 1; save(); renderBag();
+      if (!add.dataset.t) add.dataset.t = add.textContent;
+      add.classList.add('added'); add.textContent = 'Added';
+      setTimeout(() => { add.classList.remove('added'); add.textContent = add.dataset.t; }, 1200);
+      openBag(); return;
+    }
+    if (e.target.closest('[data-bag-open]')) { e.preventDefault(); openBag(); }
+  });
+  scrim.addEventListener('click', closeBag);
+  bagEl.querySelector('.bag-x').addEventListener('click', closeBag);
+  bagEl.querySelector('.bag-empty').addEventListener('click', e => { if (e.target.closest('a')) closeBag(); });
+  document.addEventListener('keydown', e => {
+    if (!bagEl.classList.contains('open')) return;
+    if (e.key === 'Escape') closeBag();
+    if (e.key === 'Tab') {
+      const f = [...bagEl.querySelectorAll('button,a[href],input')].filter(x => x.offsetParent !== null);
+      if (!f.length) return;
+      if (e.shiftKey && document.activeElement === f[0]) { e.preventDefault(); f[f.length - 1].focus(); }
+      else if (!e.shiftKey && document.activeElement === f[f.length - 1]) { e.preventDefault(); f[0].focus(); }
+    }
+  });
+  list.addEventListener('click', e => {
+    const li = e.target.closest('li'); if (!li) return; const k = li.dataset.key;
+    const q = e.target.closest('[data-q]');
+    if (q) bagItems[k] = Math.max(0, bagItems[k] + +q.dataset.q);
+    if (e.target.closest('[data-rm]')) bagItems[k] = 0;
+    if (!bagItems[k]) delete bagItems[k];
+    save(); renderBag();
+  });
+  ruoBox.addEventListener('change', () => { msg.textContent = ''; });
+  bagEl.querySelector('.bag-go').addEventListener('click', () => {
+    if (!ruo.hidden && !ruoBox.checked) { msg.textContent = 'Tick the research-use box to continue.'; ruo.classList.remove('nudge'); void ruo.offsetWidth; ruo.classList.add('nudge'); return; }
+    msg.textContent = 'Checkout opens when the store launches.';
+  });
+  addEventListener('storage', e => { if (e.key === BAG_KEY) { try { bagItems = JSON.parse(e.newValue || '{}') || {}; } catch (x) {} renderBag(); } });
+  renderBag();
 
   /* keep her video quiet */
   document.querySelectorAll('video').forEach(v => { v.muted = true; v.volume = 0; });
