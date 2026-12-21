@@ -24,6 +24,9 @@
     const io = new IntersectionObserver(es => es.forEach(x => { if (x.isIntersecting) { x.target.classList.add('revealed'); io.unobserve(x.target); } }),
       { rootMargin: '0px 0px -22% 0px', threshold: 0.01 });
     els.forEach(e => io.observe(e));
+    /* what is already on screen when the page opens comes in a beat after it loads (12-21, his note on the serum
+       numbers): waiting for a scroll left the bottom of the first screen looking empty */
+    setTimeout(() => els.forEach(e => { const r = e.getBoundingClientRect(); if (r.top < innerHeight && r.bottom > 0) { e.classList.add('revealed'); io.unobserve(e); } }), 180);
   }
 
   /* sticky phone action after the first screen */
@@ -60,7 +63,7 @@
       <div class="vial${p.img ? ' box' : ''}">${p.img ? `<img src="${p.img}" alt="VÉLU ${p.name} vial, ${p.mg}, in front of its box" width="800" height="800" loading="lazy">` : vial(p)}</div>
       <h3>${p.name}</h3>
       <p class="spec">${p.full}<br>${p.mg} per vial · ${p.form}</p>
-      <div class="buyrow"><span class="price"><span class="ph" title="Price to confirm">$${p.price}</span></span><button class="btn add" type="button" data-add="${p.key}">Add to bag</button></div>
+      <div class="buyrow"><span class="price"><span class="ph" data-fill="price_${p.key}" title="Your price for ${p.name}">$${p.price}</span></span><button class="btn add" type="button" data-add="${p.key}">Add to bag</button></div>
       <div class="ruo"><span>Research use only</span><a class="btn ghost" href="#lot" data-lot="${p.lot}">Lot ${p.lot.slice(-2)}</a></div>
     </article>`).join('');
     cards.addEventListener('click', e => { const a = e.target.closest('[data-lot]'); if (a) { const i = document.getElementById('lotIn'); if (i) i.value = a.dataset.lot; } });
@@ -323,10 +326,10 @@
     const add = e.target.closest('[data-add]');
     if (add && ITEMS[add.dataset.add]) {
       e.preventDefault(); bagItems[add.dataset.add] = (bagItems[add.dataset.add] || 0) + 1; save(); renderBag();
-      if (!add.dataset.t) add.dataset.t = add.textContent;
+      if (!add.dataset.t) add.dataset.t = add.innerHTML;   /* innerHTML: the phone button carries the price in a span */
       const morph = () => { add.classList.remove('morph'); void add.offsetWidth; add.classList.add('morph'); };
       add.classList.add('added'); add.textContent = 'Added'; morph();
-      clearTimeout(add._t); add._t = setTimeout(() => { add.classList.remove('added'); add.textContent = add.dataset.t; morph(); }, 1200);
+      clearTimeout(add._t); add._t = setTimeout(() => { add.classList.remove('added'); add.innerHTML = add.dataset.t; fillShows(); morph(); }, 1200);
       const row = list.querySelector(`li[data-key="${add.dataset.add}"]`);
       if (row) { row.classList.remove('just'); void row.offsetWidth; row.classList.add('just'); row.addEventListener('animationend', () => row.classList.remove('just'), { once: true }); }
       openBag(); return;
@@ -412,5 +415,71 @@
     const loop = () => { cur += (target - cur) * 0.14; if (Math.abs(cur - shown) > 0.0005) { shown = cur; draw(cur); } requestAnimationFrame(loop); };
     addEventListener('scroll', measure, { passive: true }); addEventListener('resize', () => { fit(); measure(); });
     load(0); measure(); requestAnimationFrame(loop);
+  }
+
+  /* TONYA'S BOXES (12-21, his ask): on the draft every dashed box can be typed in. What she types shows in every box
+     with the same key (her company name fills every footer at once), prices flow into the bag, and it is kept twice:
+     in this browser at once, and on Christian's PC (preview/fill_server.py, through the Tailscale Funnel) when that
+     answers. For launch tools/bake_fill.py writes the values in as plain text, so no box is left to type in. */
+  function fillShows() {
+    document.querySelectorAll('[data-fill-show]').forEach(el => {
+      const src = document.querySelector(`[data-fill="${el.dataset.fillShow}"]`);
+      if (src) el.textContent = src.textContent;
+    });
+  }
+  const fills = [...document.querySelectorAll('[data-fill]')];
+  if (fills.length) {
+    const FILL_URL = window.VELU_FILL_URL || 'https://desktop-no8507a.tail81a54d.ts.net:10000/velu-fill';
+    const LKEY = 'velu-fill', page = location.pathname.split('/').pop() || 'index.html';
+    let local = {};
+    try { local = JSON.parse(localStorage.getItem(LKEY) || '{}') || {}; } catch (e) { local = {}; }
+    const keep = () => { try { localStorage.setItem(LKEY, JSON.stringify(local)); } catch (e) {} };
+    Object.values(ITEMS).forEach(it => { it.base = it.price; });
+    const isPrice = k => /^price_/.test(k);
+    const tidy = (k, v) => { v = v.replace(/\s+/g, ' ').trim(); return isPrice(k) && /^\d+(\.\d{1,2})?$/.test(v) ? '$' + v : v; };
+    const show = (k, v, except) => {
+      document.querySelectorAll(`[data-fill="${k}"]`).forEach(el => {
+        el.classList.toggle('filled', !!v);
+        if (el !== except) el.textContent = v || el.dataset.def;
+      });
+      fillShows();
+      const it = isPrice(k) && ITEMS[k.slice(6)];
+      if (it) { const n = parseFloat((v || '').replace(/[^0-9.]/g, '')); it.price = n > 0 ? n : it.base; renderBag(); }
+    };
+    const note = document.createElement('p');
+    note.className = 'fill-note'; note.setAttribute('role', 'status'); document.body.appendChild(note);
+    let noteT;
+    const say = (t, ok) => { note.textContent = t; note.classList.toggle('warn', !ok); note.classList.add('on'); clearTimeout(noteT); noteT = setTimeout(() => note.classList.remove('on'), 2600); };
+    const send = k => fetch(FILL_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ key: k, value: local[k].v, page }) })
+      .then(r => { if (!r.ok) throw new Error(r.status); local[k].sent = 1; keep(); return true; }).catch(() => false);
+    const timers = {};
+    const commit = (k, v) => {
+      local[k] = { v, sent: 0 }; keep(); clearTimeout(timers[k]);
+      timers[k] = setTimeout(() => send(k).then(ok => say(ok ? 'Saved' : 'Saved on this device. It sends next time.', ok)), 700);
+    };
+    const plain = (() => { const d = document.createElement('div'); d.contentEditable = 'plaintext-only'; return d.contentEditable === 'plaintext-only'; })();
+    fills.forEach(el => {
+      el.dataset.def = el.textContent;
+      el.contentEditable = plain ? 'plaintext-only' : 'true'; el.spellcheck = false; el.tabIndex = 0;
+      el.setAttribute('role', 'textbox'); el.setAttribute('aria-label', el.title);
+      /* an unfilled box empties when she taps it (its example stays faint behind the caret); a filled one edits in place */
+      el.addEventListener('focus', () => { if (!el.classList.contains('filled')) el.textContent = ''; });
+      el.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); el.blur(); } });
+      el.addEventListener('paste', e => { if (plain) return; e.preventDefault(); document.execCommand('insertText', false, (e.clipboardData || window.clipboardData).getData('text')); });
+      el.addEventListener('input', () => { const k = el.dataset.fill, v = el.textContent.replace(/\s+/g, ' ').trim(); show(k, v, el); commit(k, v); });
+      el.addEventListener('blur', () => {
+        const k = el.dataset.fill, v = tidy(k, el.textContent);
+        el.textContent = v || el.dataset.def; show(k, v, el);
+        if (!local[k] || local[k].v !== v) commit(k, v);
+      });
+    });
+    Object.keys(local).forEach(k => show(k, local[k].v));
+    fetch(FILL_URL, { cache: 'no-store' }).then(r => (r.ok ? r.json() : null)).then(d => {
+      if (!d || !d.values) return;
+      Object.entries(d.values).forEach(([k, s]) => { if (local[k] && !local[k].sent) return; local[k] = { v: s.v, sent: 1 }; show(k, s.v); });
+      keep();
+      const unsent = Object.keys(local).filter(k => !local[k].sent);
+      if (unsent.length) Promise.all(unsent.map(send)).then(r => { if (r.every(Boolean)) say('Saved', true); });
+    }).catch(() => {});
   }
 })();
