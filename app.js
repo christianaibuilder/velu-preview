@@ -285,8 +285,12 @@
   const list = bagEl.querySelector('.bag-items'), ruo = bagEl.querySelector('.bag-ruo'), ruoBox = ruo.querySelector('input'), msg = bagEl.querySelector('.bag-msg');
   let lastFocus = null;
   const save = () => { try { localStorage.setItem(BAG_KEY, JSON.stringify(bagItems)); } catch (e) {} };
+  let lastCount = -1;
   const renderBag = () => {
     const keys = Object.keys(bagItems), count = keys.reduce((n, k) => n + bagItems[k], 0);
+    /* pulse to confirm (12-21): the count pops when it goes up, never on first paint */
+    if (lastCount >= 0 && count > lastCount) document.querySelectorAll('.bag-n').forEach(b => { b.classList.remove('bump'); void b.offsetWidth; b.classList.add('bump'); });
+    lastCount = count;
     const total = keys.reduce((n, k) => n + bagItems[k] * ITEMS[k].price, 0);
     document.querySelectorAll('.bag-n').forEach(b => {
       const btn = b.closest('.bag-btn'); b.textContent = count; btn.classList.toggle('has', count > 0);
@@ -320,8 +324,11 @@
     if (add && ITEMS[add.dataset.add]) {
       e.preventDefault(); bagItems[add.dataset.add] = (bagItems[add.dataset.add] || 0) + 1; save(); renderBag();
       if (!add.dataset.t) add.dataset.t = add.textContent;
-      add.classList.add('added'); add.textContent = 'Added';
-      setTimeout(() => { add.classList.remove('added'); add.textContent = add.dataset.t; }, 1200);
+      const morph = () => { add.classList.remove('morph'); void add.offsetWidth; add.classList.add('morph'); };
+      add.classList.add('added'); add.textContent = 'Added'; morph();
+      clearTimeout(add._t); add._t = setTimeout(() => { add.classList.remove('added'); add.textContent = add.dataset.t; morph(); }, 1200);
+      const row = list.querySelector(`li[data-key="${add.dataset.add}"]`);
+      if (row) { row.classList.remove('just'); void row.offsetWidth; row.classList.add('just'); row.addEventListener('animationend', () => row.classList.remove('just'), { once: true }); }
       openBag(); return;
     }
     if (e.target.closest('[data-bag-open]')) { e.preventDefault(); openBag(); }
