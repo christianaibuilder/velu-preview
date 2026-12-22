@@ -21,12 +21,22 @@
   const els = document.querySelectorAll('[data-reveal]');
   if (reduce || !('IntersectionObserver' in window)) els.forEach(e => e.classList.add('revealed'));
   else {
-    const io = new IntersectionObserver(es => es.forEach(x => { if (x.isIntersecting) { x.target.classList.add('revealed'); io.unobserve(x.target); } }),
+    /* a block with a picture comes in once the picture is ready (12-22, his note: the serum bottle on the home page
+       showed itself loading for a split second on a phone) */
+    const show = el => {
+      const im = el.querySelector('img');
+      if (!im || im.complete) { el.classList.add('revealed'); return; }
+      im.loading = 'eager';
+      const go = () => el.classList.add('revealed');
+      (im.decode ? im.decode() : new Promise(r => { im.onload = im.onerror = r; })).then(go, go);
+      setTimeout(go, 2500);
+    };
+    const io = new IntersectionObserver(es => es.forEach(x => { if (x.isIntersecting) { show(x.target); io.unobserve(x.target); } }),
       { rootMargin: '0px 0px -22% 0px', threshold: 0.01 });
     els.forEach(e => io.observe(e));
     /* what is already on screen when the page opens comes in a beat after it loads (12-21, his note on the serum
        numbers): waiting for a scroll left the bottom of the first screen looking empty */
-    setTimeout(() => els.forEach(e => { const r = e.getBoundingClientRect(); if (r.top < innerHeight && r.bottom > 0) { e.classList.add('revealed'); io.unobserve(e); } }), 180);
+    setTimeout(() => els.forEach(e => { const r = e.getBoundingClientRect(); if (r.top < innerHeight && r.bottom > 0) { show(e); io.unobserve(e); } }), 180);
   }
 
   /* sticky phone action after the first screen */
@@ -87,8 +97,7 @@
       const ws = [...'VÉLU'].map(ch => g.measureText(ch).width), gap = 24, all = ws.reduce((a, b) => a + b, 0) + gap * 3;
       let bx = MID - all / 2; [...'VÉLU'].forEach((ch, n) => { g.fillText(ch, bx, y(736)); bx += ws[n] + gap; });
       g.textAlign = 'center';
-      /* the seam at the back, where the wrap-around label meets itself */
-      g.fillStyle = 'rgba(60,66,80,.22)'; g.fillRect(TW - 3, 0, 3, TH);
+      /* no seam line at the back: it read as a scratch running down the vial as it turned (his note, 12-22) */
       g.fillStyle = '#7b8090'; g.fillRect(MID - 146, y(787), 292, 6);
       g.fillStyle = '#5c6272'; let fs = 124; g.font = `${fs}px VL600`;
       const w = g.measureText(p.name).width; if (w > 470) { fs = Math.floor(fs * 470 / w); g.font = `${fs}px VL600`; }
@@ -263,7 +272,7 @@
      One bag for both pages, kept in this browser. Prices are placeholders until Tonya sets them (marked on the cards).
      Checkout is not wired: the payment provider is her decision, and most card processors refuse research peptides. */
   const ITEMS = Object.fromEntries(PRODUCTS.map(p => [p.key, { name: p.name, sub: `${p.mg} vial`, price: p.price, img: p.img, vial: true }]));
-  ITEMS.serum = { name: 'GHK-Cu Facial Serum', sub: '30 ml', price: 38, img: 'img/bottle.png', vial: false };
+  ITEMS.serum = { name: 'GHK-Cu Facial Serum', sub: '30 ml', price: 38, img: 'img/bottle-thumb.webp', vial: false };
   const BAG_KEY = 'velu-bag';
   let bagItems = {};
   try { bagItems = JSON.parse(localStorage.getItem(BAG_KEY) || '{}') || {}; } catch (e) { bagItems = {}; }

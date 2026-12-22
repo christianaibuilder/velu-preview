@@ -898,3 +898,23 @@ dd .link{display:inline-block;padding:12px 8px;margin:-12px -8px}
 .fill-note.warn{background:var(--accent)}
 @media(max-width:760px){.fill-note{bottom:88px}}
 [data-fill]:focus:empty::before{content:attr(data-def);opacity:.45;pointer-events:none}
+/* ===== 12-22, his notes from his phone and desktop ===== */
+/* SERUM BOTTLE, PHONE: the bottle sits right under the bar with no gap above it, and the note under it can never ride
+   up over the picture. The picture keeps the note's height as its own bottom margin, so when the section ends both
+   leave together (before, the note was pushed up first and the 30 ml line sat on the photo). */
+@media(max-width:900px){
+  .turn.go{--pad:0px;--sh:136px}
+  .turn.go .turn-media{margin-bottom:var(--sh)}
+  .turn.go .turn-steps{height:var(--sh);min-height:0;margin-top:calc(-1 * var(--sh))}
+}
+/* SERUM BOTTLE, DESKTOP: the photo's left edge fades into the page instead of a hard line down the middle */
+@media(min-width:901px){
+  .turn-media{-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 72px);mask-image:linear-gradient(90deg,transparent 0,#000 72px)}
+}
+/* SPIN, PHONE: the right arrow clears the bottle (it touched it) */
+@media(max-width:860px){.hero .v{margin-right:14px}.spin-btn.next{right:-38px}}
+/* OUR STORY: no 01-04 over the four points; the founders' words sit in the photo's bottom left corner */
+.delib b::before{content:none}
+@media(min-width:1200px){.story .wrap>.quote{margin:0 0 calc(32px - var(--bp)) calc(32px - var(--edge))}}
+/* BAG: the serum shows as the whole bottle, not just its dropper (a % height in the grid cell grew past the square) */
+.bi-pic.tall img{width:72px;height:72px;object-fit:contain;padding:5px 0}
