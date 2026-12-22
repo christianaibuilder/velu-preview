@@ -911,6 +911,11 @@ dd .link{display:inline-block;padding:12px 8px;margin:-12px -8px}
 @media(min-width:901px){
   .turn-media{-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 72px);mask-image:linear-gradient(90deg,transparent 0,#000 72px)}
 }
+/* SERUM BOTTLE, PHONE (his note 12-22 evening, "blend it like desktop"): the photo's bottom edge fades into the grey
+   above the note. The top stays hard: pinned, it meets the dark bar, and he wanted no gap there. */
+@media(max-width:900px){
+  .turn-media{-webkit-mask-image:linear-gradient(180deg,#000 calc(100% - 64px),transparent 100%);mask-image:linear-gradient(180deg,#000 calc(100% - 64px),transparent 100%)}
+}
 /* SPIN, PHONE: the right arrow clears the bottle (it touched it) */
 @media(max-width:860px){.hero .v{margin-right:14px}.spin-btn.next{right:-38px}}
 /* OUR STORY: no 01-04 over the four points; the founders' words sit in the photo's bottom left corner */
