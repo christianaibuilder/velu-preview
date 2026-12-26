@@ -492,3 +492,33 @@
     }).catch(() => {});
   }
 })();
+/* PHONE MENU (12-25, Christian: "menus are always needed, for easy mobile use"). Opens under the bar, holds the page
+   still, closes on a link, Esc, the bag, or widening past 900 px. Focus moves in only when opened from the keyboard. */
+(function () {
+  const btn = document.querySelector('.menu-btn'), menu = document.getElementById('mnav'), bar = document.getElementById('nav');
+  if (!btn || !menu || !bar) return;
+  const root = document.documentElement;
+  const isOpen = () => root.classList.contains('menu-open');
+  const set = (open, refocus, keyboard) => {
+    if (open) menu.style.setProperty('--mtop', Math.max(0, Math.round(bar.getBoundingClientRect().bottom)) + 'px');
+    root.classList.toggle('menu-open', open);
+    btn.setAttribute('aria-expanded', String(open));
+    btn.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+    menu.inert = !open;
+    if (open && keyboard) { const a = menu.querySelector('a'); if (a) a.focus({ preventScroll: true }); }
+    if (!open && refocus) btn.focus({ preventScroll: true });
+  };
+  menu.inert = true;
+  btn.addEventListener('click', e => set(!isOpen(), false, e.detail === 0));
+  menu.addEventListener('click', e => { if (e.target.closest('a') || e.target === menu) set(false); });
+  document.addEventListener('click', e => { if (isOpen() && e.target.closest('[data-bag-open],[data-add]')) set(false); }, true);
+  document.addEventListener('keydown', e => {
+    if (!isOpen()) return;
+    if (e.key === 'Escape') { set(false, true); return; }
+    if (e.key !== 'Tab') return;
+    const f = [btn, ...menu.querySelectorAll('a')], i = f.indexOf(document.activeElement);
+    if (e.shiftKey && i <= 0) { e.preventDefault(); f[f.length - 1].focus(); }
+    else if (!e.shiftKey && i === f.length - 1) { e.preventDefault(); f[0].focus(); }
+  });
+  matchMedia('(min-width: 901px)').addEventListener('change', e => { if (e.matches && isOpen()) set(false); });
+})();

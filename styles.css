@@ -923,3 +923,26 @@ dd .link{display:inline-block;padding:12px 8px;margin:-12px -8px}
 @media(min-width:1200px){.story .wrap>.quote{margin:0 0 calc(32px - var(--bp)) calc(32px - var(--edge))}}
 /* BAG: the serum shows as the whole bottle, not just its dropper (a % height in the grid cell grew past the square) */
 .bi-pic.tall img{width:72px;height:72px;object-fit:contain;padding:5px 0}
+/* PHONE MENU (Christian 12-25: "menus are always needed, for easy mobile use"). Below 900 px the bar's links were
+   hidden with nothing in their place. Recipe: scrollcraft references/effects.md (layout-and-ui 5), on VÉLU's tokens:
+   a solid panel in the bar's own colour under the bar, links in Montserrat Light, page held still, Esc and a link close it. */
+.menu-btn{display:none;flex:none;width:44px;height:44px;margin-right:-8px;padding:0;border:0;background:none;color:inherit;cursor:pointer;place-content:center;gap:5px;border-radius:999px}
+.menu-btn span{display:block;width:20px;height:1.5px;border-radius:1px;background:currentColor;transition:transform .3s cubic-bezier(.22,1,.36,1),opacity .2s}
+.menu-open .menu-btn span:nth-child(1){transform:translateY(6.5px) rotate(45deg)}
+.menu-open .menu-btn span:nth-child(2){opacity:0}
+.menu-open .menu-btn span:nth-child(3){transform:translateY(-6.5px) rotate(-45deg)}
+.mnav{position:fixed;top:var(--mtop,var(--nav));left:0;right:0;bottom:0;z-index:19;display:flex;flex-direction:column;justify-content:center;overflow-y:auto;overscroll-behavior:contain;padding:24px max(5vw,24px) calc(40px + env(safe-area-inset-bottom));background:#4a5d79;color:#fff;opacity:0;visibility:hidden;transition:opacity .25s ease,visibility 0s linear .25s}
+.nav.navy ~ .mnav{background:#0a1828}
+.menu-open .nav.blue{background:#4a5d79;border-color:transparent}.menu-open .nav.navy{background:#0a1828;border-color:transparent} /* bar and panel read as one surface, nothing shows through */
+.menu-open .mnav{opacity:1;visibility:visible;transition:opacity .25s ease}
+.mnav nav{display:flex;flex-direction:column}
+.mnav a{display:flex;align-items:center;min-height:56px;font:300 clamp(28px,8vw,36px)/1.15 Montserrat,Inter,sans-serif;letter-spacing:-.01em;color:#fff;text-decoration:none;opacity:0;transform:translateY(12px);transition:opacity .35s cubic-bezier(.22,1,.36,1),transform .35s cubic-bezier(.22,1,.36,1)}
+.menu-open .mnav a{opacity:1;transform:none;transition-delay:calc(50ms + var(--i) * 40ms)}
+.mnav a[aria-current]{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:8px}
+.mnav a:focus-visible{outline:2px solid #fff;outline-offset:4px}
+html.menu-open{overflow:hidden} /* html only: hiding body's overflow too makes body the scroller and the sticky bar scrolls away */
+.menu-open .sticky-cta{visibility:hidden}
+@media(max-width:900px){.menu-btn{display:grid}}
+@media(max-width:520px){.nav .wrap{gap:8px}} /* serum's bar holds the mark, bag, Add to bag and the menu: fits a 360 px phone */
+@media(min-width:901px){.mnav{display:none}}
+@media(prefers-reduced-motion:reduce){.menu-btn span,.mnav,.mnav a{transition-duration:.01s!important;transition-delay:0s!important}}
